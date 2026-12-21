@@ -1009,6 +1009,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (savedInstanceState == null && !openLauncherSettingsIfAsked(getIntent()) && !openLibraryIfAsked(getIntent())) {
             openInputsIfAsked(getIntent());
         }
+        // This fork: the first start from the app list on a TV where this is not Home yet (an APK install, not
+        // build-and-install.sh, which starts it as Home or by component) offers "Set up this TV".
+        Intent launch = getIntent();
+        if (savedInstanceState == null && launch != null && launch.getCategories() != null
+                && (launch.hasCategory(Intent.CATEGORY_LEANBACK_LAUNCHER) || launch.hasCategory(Intent.CATEGORY_LAUNCHER))
+                && SetupActivity.shouldOffer(this)) {
+            startActivity(new Intent(this, SetupActivity.class));
+        }
     }
 
     /**
