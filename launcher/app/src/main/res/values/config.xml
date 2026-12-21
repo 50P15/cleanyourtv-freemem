@@ -18,10 +18,12 @@
 
     <!-- Apps pinned to the dock row at the bottom, in this order. Missing apps are skipped. -->
     <string-array name="dock_apps">
-        <item>com.netflix.ninja</item>
-        <item>com.amazon.amazonvideo.livingroom</item>
-        <item>com.google.android.youtube.tv</item>
-        <item>in.startv.hotstar</item>
+        <item>com.nuvio.tv</item>
+        <item>com.stremio.one</item>
+        <item>com.amazon.amazonvideo.livingroom.mod</item>
+        <item>org.xbmc.kodi</item>
+        <item>com.rtve.androidtv</item>
+        <item>com.tv.tdtspain</item>
     </string-array>
     <!-- With fewer dock_apps than columns (or a dock app that is not installed), the free dock slots take
          the first grid apps, so the dock never shows a gap. false leaves them empty (#162); a theme can
@@ -30,12 +32,11 @@
 
     <!-- Apps never shown as tiles (e.g. the Live TV app, which the Inputs menu already covers). -->
     <string-array name="hidden_apps">
-        <item>com.mediatek.wwtv.tvcenter</item>
         <item>com.mitv.gallery</item>
     </string-array>
 
     <!-- The TV's Live TV / tuner app, offered at the end of the Inputs menu. Leave empty to omit. -->
-    <string name="live_tv_package" translatable="false">com.mediatek.wwtv.tvcenter</string>
+    <string name="live_tv_package" translatable="false"></string>
 
     <!-- Open the Live TV app above the first time Home comes up after the TV is switched on, for sets that are
          mostly used for broadcast TV. Once per boot: Home after that stays Home. Can also be set with
@@ -262,6 +263,12 @@
          where the firmware hands KEYCODE_GUIDE (172) to the stock launcher and no app ever receives it. Leave empty
          to omit. -->
     <string-array name="app_keys" translatable="false">
+        <item>193:com.nuvio.tv</item>                          <!-- boton Netflix -->
+        <item>190:org.smarttube.stable</item>                  <!-- boton YouTube -->
+        <item>194:com.amazon.amazonvideo.livingroom.mod</item> <!-- boton Prime Video -->
+        <item>scan:216:com.stremio.one</item>                  <!-- boton Apps (KEY_CHAT, 0xd8) -->
+        <item>scan:150:home</item>                             <!-- boton 192 / KEY_WWW: a Home (antes home_key_scancodes) -->
+        <item>hold:KEYCODE_HOME:memory</item>                  <!-- Home mantenido: Liberar memoria -->
     </string-array>
 
     <!-- Package of the stock launcher, for TVs whose firmware turns it back on after it was disabled. XGIMI's
@@ -298,7 +305,7 @@
          half a second instead, and a tap still opens Home unless Home has a tap entry too (Philips TA1, Google TV 14,
          where the helper has to take Home and the held press used to open the dashboard with its audio output tile).
          A theme's config.json can set it too. Off by default. -->
-    <bool name="home_long_press_home">false</bool>
+    <bool name="home_long_press_home">true</bool>
 
     <!-- Show the Solar Hijri (Shamsi) date used in Iran and Afghanistan, e.g. "27 Mehr 1405", above the
          Gregorian date. -->
@@ -447,10 +454,10 @@
 
     <!-- Tiles per row in the grid; the dock always has this many slots. Tiles are 180dp wide at 4 columns and
          shrink to fit from 5 up (about 144dp at 5, 117dp at 6 on a 1080p TV). -->
-    <integer name="columns">4</integer>
+    <integer name="columns">6</integer>
     <!-- Android's limit of cached background processes (default 8), kept through the TV's own adb by "Free up
          memory" and each time Home opens, since Play services' config sync can drop it. 0 leaves it alone. -->
-    <integer name="cache_limit">0</integer>
+    <integer name="cache_limit">6</integer>
     <!-- System apps "Free up memory" force-stops when they have a process (measured on a MiTV-MOOR2). User apps
          are always stopped; mediashell (Chromecast) is not listed on purpose. -->
     <string-array name="free_memory_close_system" translatable="false">
