@@ -1,12 +1,3 @@
-> **cleanyourtv-freemem** is a personal fork of [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv)
-> that adds **Free up memory** to the launcher: it force-stops background apps through the TV's own adb
-> (127.0.0.1:5555), from the Settings menu (hold OK on Settings) or, if configured, a held Home.
-> It needs the `INTERNET` permission (loopback only) and **network debugging left on**, which the
-> upstream project deliberately avoids: anyone on your LAN who can reach port 5555 may ask your TV for
-> debugging access. Use it only on a network you trust. Off by default on the `freemem` branch;
-> `tv-moor2` (Xiaomi MiTV-MOOR2) and `mibox` (Mi Box S 3rd gen) add the owner's own config on top.
-> Docs: [Launcher settings](docs/launcher.md#launcher-settings-and-the-default-home).
-
 <p align="center">
   <a href="https://cleanyour.tv"><img src="https://raw.githubusercontent.com/Gathin23/cleanyourtv/main/docs/banner.png" alt="CleanYourTV. Your TV, minus the ads. Strip the bloatware from any Android TV or Google TV over Wi-Fi and replace the ad-filled home screen with a clean launcher that looks like an Apple TV. No root, no cable, nothing uninstalled, and a one-line restore." width="800"></a>
 </p>

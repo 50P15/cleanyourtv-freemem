@@ -1,0 +1,60 @@
+# cleanyourtv-freemem
+
+Fork personal de [CleanYourTV](https://github.com/Gathin23/cleanyourtv) pensado sobre todo para **teles y
+boxes Android TV lentos**, con 1-2 GB de RAM, que se atascan con apps abiertas en segundo plano.
+
+Añade al launcher una sola cosa: **Liberar memoria**.
+
+## Qué hace
+
+Cierra con `am force-stop` las apps que quedan en segundo plano y algunas de sistema que vuelven a
+abrirse solas. Usa la depuración ADB del propio aparato (`127.0.0.1:5555`); no se conecta a nada más.
+Después muestra cuántas apps ha cerrado y la memoria libre.
+
+Nunca cierra:
+- el launcher ni la app que tienes en pantalla;
+- las apps con un servicio de accesibilidad activo ni las persistentes;
+- las de la lista `free_memory_never_close`, como el Bluetooth (sin él el mando deja de responder),
+  Google Play Services o Chromecast.
+
+También puede limitar los procesos que Android guarda en caché (`cache_limit`).
+
+## Cómo se usa
+
+- **Desde el menú:** mantén OK sobre **Ajustes** y elige **Liberar memoria**. La primera vez pulsa
+  **Autorizar** y, en el aviso «¿Permitir depuración USB?», marca «Permitir siempre».
+- **Con el mando (opcional):** mantén pulsado **Home**. Se activa con `hold:KEYCODE_HOME:memory` en
+  `app_keys` y `home_long_press_home`, y se apaga en Ajustes del launcher.
+
+## Antes de instalarlo
+
+- **La depuración por red tiene que quedarse activada.** Cualquiera que llegue al puerto 5555 desde tu red
+  puede pedir acceso de depuración a la tele, aunque tendrías que aceptarlo en pantalla. Úsalo solo en una
+  red de confianza. Por este motivo el proyecto original no incluye esta función.
+- El launcher pide el permiso `INTERNET`, aunque solo lo usa para conectarse a sí mismo.
+
+## Ramas
+
+| Rama | Para qué |
+|---|---|
+| `freemem` | La función, desactivada por defecto. Es la base para otros aparatos. |
+| `tv-moor2` | Mi configuración para una TV Xiaomi MiTV-MOOR2 (Android 11). |
+| `mibox` | Mi configuración para una Mi Box S 3ª gen (MiTV-AFMU0, Android 14). |
+
+## Instalar
+
+Con la depuración por red activada en el aparato:
+
+```sh
+git checkout freemem    # o tv-moor2 / mibox
+cd launcher
+TV_HOST=192.168.1.50 ./build-and-install.sh
+```
+
+Todo lo demás (requisitos, desinstalar, temas, configuración) está en la
+[documentación del proyecto original](../README.md) y en [docs/launcher.md](../docs/launcher.md).
+
+## Créditos
+
+- [CleanYourTV](https://github.com/Gathin23/cleanyourtv), de Gathin (MIT).
+- El cliente ADB (`SelfAdb.java`) se basa en [SferaDev/android-tv](https://github.com/SferaDev/android-tv) (MIT).
