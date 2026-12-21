@@ -23,8 +23,9 @@ También puede limitar los procesos que Android guarda en caché (`cache_limit`)
 
 - **Desde el menú:** mantén OK sobre **Ajustes** y elige **Liberar memoria**. La primera vez pulsa
   **Autorizar** y, en el aviso «¿Permitir depuración USB?», marca «Permitir siempre».
-- **Con el mando (opcional):** mantén pulsado **Home**. Se activa con `hold:KEYCODE_HOME:memory` en
-  `app_keys` y `home_long_press_home`, y se apaga en Ajustes del launcher.
+- **Con el mando:** mantén pulsado **Home** dentro de cualquier app. Viene activado; se apaga en Ajustes del
+  launcher («Liberar memoria con Home mantenido») y necesita el servicio de los botones Inicio y Ajustes
+  (`HOME_KEY_SERVICE=1` al instalar).
 
 ## Antes de instalarlo
 
@@ -37,7 +38,7 @@ También puede limitar los procesos que Android guarda en caché (`cache_limit`)
 
 | Rama | Para qué |
 |---|---|
-| `freemem` | La función, desactivada por defecto. Es la base para otros aparatos. |
+| `freemem` | La función, activada por defecto. Es la base para otros aparatos. |
 | `tv-moor2` | Mi configuración para una TV Xiaomi MiTV-MOOR2 (Android 11). |
 | `mibox` | Mi configuración para una Mi Box S 3ª gen (MiTV-AFMU0, Android 14). |
 
