@@ -34,9 +34,11 @@ TROUBLE = read("docs/TROUBLESHOOTING.md")
 
 class TestHomeLongPressHomeWiring(unittest.TestCase):
 
-    def test_config_xml_defines_it_off(self):
-        self.assertIn('<bool name="home_long_press_home">false</bool>', CONFIG_XML,
-                      "config.xml must define home_long_press_home, off, so no TV changes until it is set")
+    def test_config_xml_defines_it_on(self):
+        # This fork turns it on: a held Home runs "Free up memory" (hold:KEYCODE_HOME:memory in app_keys).
+        self.assertIn('<bool name="home_long_press_home">true</bool>', CONFIG_XML,
+                      "this fork ships home_long_press_home on, for a held Home that frees memory")
+        self.assertIn('<item>hold:KEYCODE_HOME:memory</item>', CONFIG_XML)
 
     def test_config_reads_resource_and_theme_override(self):
         self.assertIn('R.bool.home_long_press_home', CONFIG_JAVA)
