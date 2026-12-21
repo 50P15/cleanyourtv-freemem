@@ -121,6 +121,13 @@
             </intent-filter>
         </activity>
 
+        <!-- This fork: "Set up this TV", build-and-install.sh and a tested debloat list applied from the TV. -->
+        <activity
+            android:name=".SetupActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape" />
+
         <activity
             android:name=".LauncherSettingsActivity"
             android:exported="false"

@@ -35,7 +35,9 @@ import javax.crypto.Cipher;
 /**
  * A minimal client for this TV's own adbd on 127.0.0.1:5555, for the two things an app is not allowed to do on
  * current firmware: stop another app's background processes ({@code am kill}) and keep Android's cached-process
- * limit ({@code device_config}). Only those two commands can be sent: there is no general shell method.
+ * limit ({@code device_config}), and for the fork's "Set up this TV" (SetupActivity), the steps of
+ * build-and-install.sh and tools/disable.sh. Only the fixed commands below can be sent, with every name checked
+ * first: there is no general shell method.
  *
  * Needs network debugging left on. The first connection shows the TV's "Allow USB debugging?" prompt for this
  * app's own key, kept in the app's private files. Based on SferaDev/android-tv's SelfAdb (MIT).
@@ -148,6 +150,129 @@ final class SelfAdb implements Closeable {
      */
     void grantNotifications(String pkg) throws IOException {
         if (PACKAGE.matcher(pkg).matches()) shell("pm grant " + pkg + " android.permission.POST_NOTIFICATIONS");
+    }
+
+    // ---- Set up this TV (SetupActivity): each command is fixed text plus names checked against PACKAGE/COMPONENT.
+
+    /** A package/class component, as Android prints it, or the shorthand package/.Class. */
+    private static final Pattern COMPONENT = Pattern.compile("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+/"
+            + "\\.?[A-Za-z][A-Za-z0-9_$]*(\\.[A-Za-z0-9_$]+)*");
+    private static final String HOME_INTENT = "-a android.intent.action.MAIN -c android.intent.category.HOME";
+    /** The only permissions the setup grants. */
+    private static final List<String> GRANTABLE = Arrays.asList("android.permission.POST_NOTIFICATIONS",
+            "android.permission.ACCESS_FINE_LOCATION");
+    /** Where the undo record is copied, so it outlives an uninstall of the launcher. */
+    static final String SHARED_RECORD = "/sdcard/Download/cleanyourtv-undo.txt";
+
+    static boolean isPackage(String s) {
+        return s != null && PACKAGE.matcher(s).matches();
+    }
+
+    /** `pm list packages` for user 0: enabled ones with enabled, else the disabled ones. */
+    String packages(boolean enabled) throws IOException {
+        return shell("pm list packages --user 0 " + (enabled ? "-e" : "-d"));
+    }
+
+    /** The component Home resolves to now ("android/..." for the chooser), last line of the brief answer. */
+    String homeActivity() throws IOException {
+        return shell("cmd package resolve-activity --brief " + HOME_INTENT + " | tail -n 1").trim();
+    }
+
+    /** One package's own Home activity, or an empty answer. */
+    String homeActivityOf(String pkg) throws IOException {
+        if (!isPackage(pkg)) return "";
+        return shell("cmd package resolve-activity --brief " + HOME_INTENT + " " + pkg + " | tail -n 1").trim();
+    }
+
+    /** Every package/activity that answers Home, as `query-activities --brief` prints them. */
+    String homeClaimants() throws IOException {
+        return shell("cmd package query-activities --brief " + HOME_INTENT);
+    }
+
+    /** Sets the Home preference; true when the package manager answered Success. */
+    boolean setHome(String component) throws IOException {
+        if (component == null || !COMPONENT.matcher(component).matches()) return false;
+        return shell("cmd package set-home-activity --user 0 " + component).contains("Success");
+    }
+
+    /** `pm disable-user` for user 0; true when pm reports the new state. Never uninstalls. */
+    boolean disable(String pkg) throws IOException {
+        if (!isPackage(pkg)) return false;
+        return shell("pm disable-user --user 0 " + pkg).contains("disabled-user");
+    }
+
+    boolean enable(String pkg) throws IOException {
+        if (!isPackage(pkg)) return false;
+        return shell("pm enable --user 0 " + pkg).contains("enabled");
+    }
+
+    void grant(String pkg, String permission) throws IOException {
+        if (isPackage(pkg) && GRANTABLE.contains(permission)) shell("pm grant " + pkg + " " + permission);
+    }
+
+    /**
+     * Adds one of this app's accessibility services to the enabled list, keeping the others, as
+     * build-and-install.sh's enable_service does (with TCL's AUTO_START app-op). Already listed: left as it is.
+     */
+    boolean enableAccessibility(String pkg, String service) throws IOException {
+        if (!isPackage(pkg) || service == null || !COMPONENT.matcher(service).matches()) return false;
+        String out = shell("cmd appops set " + pkg + " AUTO_START allow 2>/dev/null; cmd appops set " + pkg
+                + " APP_AUTO_START allow 2>/dev/null; appops write-settings 2>/dev/null;"
+                + " s=$(settings get secure enabled_accessibility_services); case \"$s\" in *" + service + "*) ;;"
+                + " null|'') settings put secure enabled_accessibility_services " + service + " ;;"
+                + " *) settings put secure enabled_accessibility_services \"$s:" + service + "\" ;; esac;"
+                + " settings put secure accessibility_enabled 1; echo SERVICE-ON");
+        return out.contains("SERVICE-ON");
+    }
+
+    /** The cname= owners of the saved Wi-Fi networks (setupwraith deletes its own when disabled). */
+    String wifiOwners() throws IOException {
+        return shell("dumpsys wifi | grep -o 'cname=[^ ]*' | sort -u; echo WIFI-READ");
+    }
+
+    /** Number of Android users: launcherx's guard for com.smartdevice.global.service (#2973). */
+    int users() throws IOException {
+        String out = shell("pm list users");
+        int n = 0;
+        for (int i = out.indexOf("UserInfo{"); i >= 0; i = out.indexOf("UserInfo{", i + 1)) n++;
+        return n;
+    }
+
+    /**
+     * Per package one line: "hw pkg" when its dump names TV_INPUT_HARDWARE (the layer under the HDMI inputs, #321),
+     * "ok pkg" when the dump was read and does not, "unchecked pkg" otherwise. One line each keeps data flowing, so a
+     * long list does not run into the read timeout.
+     */
+    String inputDrivers(List<String> packages) throws IOException {
+        StringBuilder names = new StringBuilder();
+        for (String p : packages) if (isPackage(p)) names.append(p).append(' ');
+        if (names.length() == 0) return "";
+        return shell("for p in " + names + "; do d=$(dumpsys package $p 2>/dev/null); case \"$d\" in"
+                + " *TV_INPUT_HARDWARE*) echo \"hw $p\";; *\"Package [$p]\"*) echo \"ok $p\";;"
+                + " *) echo \"unchecked $p\";; esac; done; echo INPUTS-READ");
+    }
+
+    /** The apps that open a TV input (channel VIEW) and Settings, split by a "==" line. */
+    String handlers() throws IOException {
+        return shell("cmd package query-activities --brief -a android.intent.action.VIEW"
+                + " -t vnd.android.cursor.item/channel 2>/dev/null; echo ==;"
+                + " cmd package query-activities --brief -a android.settings.SETTINGS 2>/dev/null; true");
+    }
+
+    /**
+     * Writes the undo record (Setup.record lines) to SHARED_RECORD as a list tools/restore.sh takes: one package per
+     * line, the handed-over launcher also as a "# stock" comment. True when it was written.
+     */
+    boolean writeSharedRecord(List<String> lines) throws IOException {
+        StringBuilder cmd = new StringBuilder("mkdir -p /sdcard/Download && printf '%s\\n'"
+                + " '# cleanyourtv-freemem: switched off by Set up this TV. Undo: tools/restore.sh <this file>'");
+        for (String line : lines) {
+            String[] w = line.split(" ");
+            if (w.length != 2 || !(w[0].equals("stock") || w[0].equals("pkg")) || !isPackage(w[1])) continue;
+            if (w[0].equals("stock")) cmd.append(" '# stock ").append(w[1]).append('\'');
+            cmd.append(" '").append(w[1]).append('\'');
+        }
+        return shell(cmd + " > " + SHARED_RECORD + " && echo RECORD-OK").contains("RECORD-OK");
     }
 
     private void handshake(KeyPair keys, int promptTimeoutMs, Runnable onPrompt)

@@ -103,6 +103,14 @@ The launcher's own page has these rows, top to bottom:
   time Home comes up after the TV starts. Once per boot, so Home and Back still reach the launcher.
 - **Free up memory with a held Home** Yes or No (this fork only): with Yes, a held Home mapped to `memory` in
   `app_keys` (`hold:KEYCODE_HOME:memory`, with `home_long_press_home`) frees memory; with No it goes Home.
+- **Set up this TV** (this fork only) does from the TV what `build-and-install.sh` and `tools/disable.sh` do from
+  a computer, through the TV's own adb on port 5555: it makes the launcher Home (the stock launcher off, rolled
+  back if Home does not land here), turns on InputKeyService and HomeKeyService and, if chosen, applies a list
+  from `examples/` (built into the APK) with the same guards: core packages, Home, the setupwraith Wi-Fi owner,
+  input drivers and the apps that open inputs or Settings stay on. It shows the plan before Apply, records the
+  packages first (also in `/sdcard/Download/cleanyourtv-undo.txt`, a list `tools/restore.sh` takes) and **Undo
+  all** switches them back on. It opens by itself the first time the launcher is started from the app list on a
+  TV where it is not Home yet.
 - **Follow theme (reset on-TV choices)**, which clears every choice above. Pushing or resetting a theme
   clears them too.
 - **Choose default home** opens Android's home picker, and **TV system settings** the TV's own settings
