@@ -137,6 +137,11 @@
             android:visibility="gone" />
 
         <TextView
+            android:id="@+id/freeMemoryRemoteChoice"
+            style="@style/SettingsRow"
+            android:layout_marginTop="18dp" />
+
+        <TextView
             android:id="@+id/followThemeChoice"
             style="@style/SettingsRow"
             android:layout_marginTop="18dp"

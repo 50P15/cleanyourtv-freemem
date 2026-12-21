@@ -39,6 +39,7 @@ public final class LauncherSettingsActivity extends Activity {
     private TextView advancedChoice;
     private TextView followThemeChoice;
     private TextView openOnStartChoice;
+    private TextView freeMemoryRemoteChoice;
     private int columns;
     private int rowsBelowDock;
     private int dockOpacity;
@@ -152,6 +153,12 @@ public final class LauncherSettingsActivity extends Activity {
             openOnStartChoice.setVisibility(View.VISIBLE);
             openOnStartChoice.setOnClickListener(v -> showOpenOnStartPicker());
         }
+        // The remote's memory action (held Home); off, that press opens Home like a tap. Not a theme choice.
+        freeMemoryRemoteChoice = findViewById(R.id.freeMemoryRemoteChoice);
+        freeMemoryRemoteChoice.setOnClickListener(v -> {
+            choices.edit().putBoolean(FreeMemory.REMOTE_KEY, !FreeMemory.remoteKeyOn(this)).apply();
+            refresh();
+        });
         followThemeChoice = findViewById(R.id.followThemeChoice);
         followThemeChoice.setOnClickListener(v -> {
             if (!hasOnTvChoices()) return;
@@ -317,6 +324,8 @@ public final class LauncherSettingsActivity extends Activity {
                         : wallpaperCurrent != null ? wallpaperCurrent
                         : getString(R.string.wallpaper_theme_default)));
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
+        freeMemoryRemoteChoice.setText(getString(R.string.free_memory_remote_state,
+                getString(FreeMemory.remoteKeyOn(this) ? R.string.on : R.string.off)));
         followThemeChoice.setSelected(!hasOnTvChoices());
     }
 

@@ -244,7 +244,8 @@
          one chosen in the TV's settings, or the launcher's clock), settings, wifi, library (Home with the App
          library open; with app_library off it only brings Home forward, so a remote's Apps button, which sends
          284 KEYCODE_ALL_APPS, can open it: 284:library), ignore (swallows the button: it
-         does nothing, for a shortcut pressed by accident; find its scancode with `tools/tv.py 'getevent -t'`) or
+         does nothing, for a shortcut pressed by accident; find its scancode with `tools/tv.py 'getevent -t'`), memory
+         (Free up memory through the TV's own adb; with its launcher setting off the button goes Home) or
          notifications (the system's notification panel, over the app in front: on Google TV the dashboard with the
          audio output, Wi-Fi and sources tiles. An "action:" target cannot open it, as that activity needs a system
          permission);
@@ -450,6 +451,36 @@
     <!-- Android's limit of cached background processes (default 8), kept through the TV's own adb by "Free up
          memory" and each time Home opens, since Play services' config sync can drop it. 0 leaves it alone. -->
     <integer name="cache_limit">0</integer>
+    <!-- System apps "Free up memory" force-stops when they have a process (measured on a MiTV-MOOR2). User apps
+         are always stopped; mediashell (Chromecast) is not listed on purpose. -->
+    <string-array name="free_memory_close_system" translatable="false">
+        <item>com.android.tv.settings</item>
+        <item>com.google.android.katniss</item>
+        <item>com.xiaomi.mitv.updateservice</item>
+        <item>com.mitv.livetv</item>
+        <item>com.android.settings.intelligence</item>
+    </string-array>
+    <!-- Never stopped by "Free up memory", besides this launcher, the default Home, the app on screen, apps with an
+         enabled accessibility service, persistent apps and com.android.providers.* / com.mediatek.*. Bluetooth
+         stopped means a dead remote. -->
+    <string-array name="free_memory_never_close" translatable="false">
+        <item>android</item>
+        <item>com.android.systemui</item>
+        <item>com.android.phone</item>
+        <item>com.android.se</item>
+        <item>com.android.bluetooth</item>
+        <item>com.mi.bluetooth</item>
+        <item>com.google.android.tv.remote.service</item>
+        <item>com.google.android.gms</item>
+        <item>com.google.android.gsf</item>
+        <item>com.google.android.ext.services</item>
+        <item>com.google.android.apps.mediashell</item>
+        <item>com.dolby.android.audio.service</item>
+        <item>com.xiaomi.gtv.settings</item>
+        <item>xiaomi.tvservice</item>
+        <item>moe.shizuku.privileged.api</item>
+        <item>com.zaneschepke.wireguardautotunnel</item>
+    </string-array>
 
     <!-- Basic motion is on; advanced effects are opt-in in the launcher's own Settings screen. -->
     <bool name="animations">true</bool>

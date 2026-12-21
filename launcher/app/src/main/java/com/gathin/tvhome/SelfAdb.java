@@ -26,7 +26,6 @@ import java.security.interfaces.RSAPrivateCrtKey;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.spec.RSAKeyGenParameterSpec;
 import java.security.spec.RSAPublicKeySpec;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
@@ -105,24 +104,33 @@ final class SelfAdb implements Closeable {
         }
     }
 
+    /** Every process as "UID NAME" lines, no header. */
+    String processes() throws IOException {
+        return shell("ps -A -o UID=,NAME=");
+    }
+
+    /** The resumed-activity lines of the activity manager, the app on screen first. */
+    String resumedActivities() throws IOException {
+        return shell("dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -3");
+    }
+
     /**
-     * {@code am kill} for each listed package that has a process, which stops only background processes (never
-     * what is on screen or playing). Returns the packages that had a process before and none after.
+     * {@code am force-stop} for each listed package, in one shell command. A package whose name is not a plain
+     * package name is skipped, never put in the command. Returns how many were stopped.
      */
-    List<String> killBackground(List<String> packages) throws IOException {
-        StringBuilder names = new StringBuilder();
+    int forceStop(List<String> packages) throws IOException {
+        StringBuilder cmd = new StringBuilder();
+        int count = 0;
         for (String p : packages) {
-            if (PACKAGE.matcher(p).matches()) names.append(p).append(' ');
+            if (!PACKAGE.matcher(p).matches()) continue;
+            cmd.append("am force-stop ").append(p).append("; ");
+            count++;
         }
-        List<String> closed = new ArrayList<>();
-        if (names.length() == 0) return closed;
-        String out = shell("for p in " + names + "; do pidof $p >/dev/null || continue; am kill --user 0 $p;"
-                + " sleep 0.2; pidof $p >/dev/null || echo K:$p; done");
-        for (String line : out.split("\n")) {
-            line = line.trim();
-            if (line.startsWith("K:")) closed.add(line.substring(2));
+        if (count == 0) return 0;
+        if (!shell(cmd + "echo FORCE-STOP-DONE").contains("FORCE-STOP-DONE")) {
+            throw new IOException("force-stop did not finish");
         }
-        return closed;
+        return count;
     }
 
     /** Android's limit of cached background processes; Play services' config sync can drop it, so it is reapplied. */
@@ -161,7 +169,7 @@ final class SelfAdb implements Closeable {
         }
     }
 
-    /** One shell command, built only by the two methods above. */
+    /** One shell command, built only by the methods above. */
     private String shell(String command) throws IOException {
         int localId = nextLocalId++;
         send(OPEN, localId, 0, ("shell:" + command + "\0").getBytes(StandardCharsets.UTF_8));

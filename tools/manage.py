@@ -304,7 +304,7 @@ APP_KEYS = "list of strings"
 # both hand over the whole list, and the entry that wins is the one the owner wrote last.
 APP_KEY_NUMBER = re.compile(r"[0-9]{1,6}")
 APP_KEY_NAME = re.compile(r"KEYCODE_[A-Z0-9_]+")
-APP_KEY_WORDS = ("back", "home", "recents", "mute", "sleep", "screensaver", "settings", "wifi", "library", "ignore", "notifications")
+APP_KEY_WORDS = ("back", "home", "recents", "mute", "sleep", "screensaver", "settings", "wifi", "library", "ignore", "notifications", "memory")
 PACKAGE_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+")
 
 # Four string keys carry the package name of an installed app: live_tv_package (the Live TV app the button opens),

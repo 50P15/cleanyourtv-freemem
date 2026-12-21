@@ -160,7 +160,12 @@
     <string name="clock_format_12">12-hour</string>
     <string name="clock_format_24">24-hour</string>
     <string name="free_memory">Free up memory</string>
-    <string name="memory_freed">Closed %1$d apps · %2$d MB free</string>
+    <string name="memory_freed">Freed memory: %1$d apps closed · %2$d MB free</string>
+    <string name="free_memory_remote_state">Free up memory with a held Home: %1$s</string>
+    <string name="free_memory_authorize">Authorize</string>
+    <string name="free_memory_authorize_message">To close apps, the launcher connects to this TV over network debugging. After Authorize the TV asks \"Allow USB debugging?\": tick Always allow and accept.</string>
+    <string name="free_memory_not_allowed">The launcher is not authorized yet: open Free up memory from Home\'s menu (hold OK) and choose Authorize</string>
+    <string name="free_memory_port_closed">Network debugging (port 5555) is off: turn it on in Developer options so the launcher can close apps</string>
     <string name="self_adb_allow">Allow \"USB debugging\" on the TV (tick Always allow) so the launcher can close apps</string>
     <string name="self_adb_failed">Couldn\'t close apps: network debugging must be on and this launcher allowed</string>
 </resources>

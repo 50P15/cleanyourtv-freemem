@@ -385,6 +385,7 @@ final class RemoteKeys {
         switch (target) {
             case "back": case "home": case "recents": case "mute": case "sleep":
             case "screensaver": case "settings": case "wifi": case "library": case "ignore": case "notifications":
+            case "memory":
                 return true;
             default:
                 return false;
@@ -426,6 +427,11 @@ final class RemoteKeys {
                 break;
             case "wifi":
                 start(ctx, SystemSettings.intent(ctx, Settings.ACTION_WIFI_SETTINGS));
+                break;
+            case "memory":
+                // "Free up memory" through the TV's own adb; with its launcher setting off, the button goes Home.
+                if (FreeMemory.remoteKeyOn(ctx)) FreeMemory.run(ctx, false);
+                else runAction(ctx, "home");
                 break;
             case "library":
                 // Home with the App library open on top; Home does nothing when app_library is off.
