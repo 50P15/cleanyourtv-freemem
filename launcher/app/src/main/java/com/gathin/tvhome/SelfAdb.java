@@ -142,6 +142,14 @@ final class SelfAdb implements Closeable {
         }
     }
 
+    /**
+     * Android 13+ suppresses a background app's toasts unless it may post notifications, which apps targeting 33+
+     * only get by a runtime grant; adb can give it, so the "Free up memory" toast shows over the app on screen.
+     */
+    void grantNotifications(String pkg) throws IOException {
+        if (PACKAGE.matcher(pkg).matches()) shell("pm grant " + pkg + " android.permission.POST_NOTIFICATIONS");
+    }
+
     private void handshake(KeyPair keys, int promptTimeoutMs, Runnable onPrompt)
             throws IOException, GeneralSecurityException {
         send(CNXN, VERSION, MAX_DATA, "host::\0".getBytes(StandardCharsets.UTF_8));

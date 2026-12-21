@@ -100,6 +100,10 @@ final class FreeMemory {
                 : null;
         try (SelfAdb adb = SelfAdb.connect(app, authorize ? 60_000 : 0, prompt)) {
             app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(ALLOWED, true).apply();
+            if (android.os.Build.VERSION.SDK_INT >= 33 && app.checkSelfPermission(
+                    android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                adb.grantNotifications(app.getPackageName());
+            }
             PackageManager pm = app.getPackageManager();
             Map<String, Integer> flags = new HashMap<>();
             for (ApplicationInfo ai : pm.getInstalledApplications(0)) flags.put(ai.packageName, ai.flags);

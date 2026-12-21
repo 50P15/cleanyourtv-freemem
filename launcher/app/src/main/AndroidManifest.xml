@@ -27,6 +27,8 @@
          and the cached-process limit). Android needs INTERNET for any socket, local ones too; nothing else
          in the launcher opens a connection. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Granted over the TV's own adb (FreeMemory): Android 13+ hides a background app's toasts without it. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Android 11+ package visibility: lets the launcher list the TV apps it shows as tiles, and the
          apps that declare a module card (docs/specs/card.md). -->
