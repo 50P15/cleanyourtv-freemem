@@ -447,6 +447,9 @@
     <!-- Tiles per row in the grid; the dock always has this many slots. Tiles are 180dp wide at 4 columns and
          shrink to fit from 5 up (about 144dp at 5, 117dp at 6 on a 1080p TV). -->
     <integer name="columns">4</integer>
+    <!-- Android's limit of cached background processes (default 8), kept through the TV's own adb by "Free up
+         memory" and each time Home opens, since Play services' config sync can drop it. 0 leaves it alone. -->
+    <integer name="cache_limit">0</integer>
 
     <!-- Basic motion is on; advanced effects are opt-in in the launcher's own Settings screen. -->
     <bool name="animations">true</bool>

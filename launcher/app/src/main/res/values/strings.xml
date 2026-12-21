@@ -158,4 +158,8 @@
     <string name="clock_format_system">System</string>
     <string name="clock_format_12">12-hour</string>
     <string name="clock_format_24">24-hour</string>
+    <string name="free_memory">Free up memory</string>
+    <string name="memory_freed">Closed %1$d apps · %2$d MB free</string>
+    <string name="self_adb_allow">Allow \"USB debugging\" on the TV (tick Always allow) so the launcher can close apps</string>
+    <string name="self_adb_failed">Couldn\'t close apps: network debugging must be on and this launcher allowed</string>
 </resources>

@@ -149,4 +149,8 @@
     <string name="clock_format_system">Sistema</string>
     <string name="clock_format_12">12 horas</string>
     <string name="clock_format_24">24 horas</string>
+    <string name="free_memory">Liberar memoria</string>
+    <string name="memory_freed">Cerradas %1$d apps · %2$d MB libres</string>
+    <string name="self_adb_allow">Acepta «Permitir depuración USB» en la TV (marca Permitir siempre) para que el lanzador pueda cerrar apps</string>
+    <string name="self_adb_failed">No se pudieron cerrar apps: la depuración por red tiene que estar activa y este lanzador permitido</string>
 </resources>

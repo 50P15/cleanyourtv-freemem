@@ -3,6 +3,7 @@ package com.gathin.tvhome;
 import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
@@ -1141,6 +1142,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         restartIdleClock();
+        keepCacheLimit();
         promptsPaused = false;
         if (grid.getAdapter() == null) grid.setAdapter(adapter);   // dropped by onTrimMemory
         switch (tileRefresh.onResume(packagesChangedSinceRebuild())) {
@@ -3833,6 +3835,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         addSettingsMenuRow(rows, popup, R.string.reorder, this::toggleReorder);
         // A launcher may not restart the TV itself; the Home key helper can open the system power menu instead.
         if (HomeKeyService.canOpenPowerMenu()) addSettingsMenuRow(rows, popup, R.string.power_menu, HomeKeyService::openPowerMenu);
+        addSettingsMenuRow(rows, popup, R.string.free_memory, this::freeMemory);
         panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         popup.setWidth(Math.max((int) (200 * density), panel.getMeasuredWidth()));
         // Hebrew puts Settings at the left of the header: grow the menu inward from it.
@@ -3983,6 +3986,72 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
         }
         rows.getChildAt(0).requestFocus();
+    }
+
+    /** Apps "Free up memory" never stops even when they are cached: a VPN and a key remapper keep working. */
+    private static final Set<String> KEEP_RUNNING = new HashSet<>(Arrays.asList(
+            "com.zaneschepke.wireguardautotunnel", "flar2.homebutton"));
+
+    /** Set once the TV has allowed this launcher's adb key, so Home can reapply the cache limit without asking. */
+    private static final String SELF_ADB_PREFS = "self_adb";
+    private static final String SELF_ADB_ALLOWED = "allowed";
+    private static final long CACHE_LIMIT_CHECK_MS = 2 * 60_000L;
+    private long lastCacheLimitCheck;
+
+    /**
+     * Stops the user apps Android has cached in the background, then says how many went and how much memory is free.
+     * Current firmware answers killBackgroundProcesses from an app with "Invalid packageName", so this goes through
+     * the TV's own adb (SelfAdb): am kill stops only background processes, never what is on screen or playing, and
+     * system apps, this launcher and KEEP_RUNNING are never listed. It also reapplies the cached-process limit.
+     */
+    private void freeMemory() {
+        List<String> pkgs = new ArrayList<>();
+        for (ApplicationInfo ai : getPackageManager().getInstalledApplications(0)) {
+            if ((ai.flags & (ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0) continue;
+            if (ai.packageName.equals(getPackageName()) || KEEP_RUNNING.contains(ai.packageName)) continue;
+            pkgs.add(ai.packageName);
+        }
+        int limit = getResources().getInteger(R.integer.cache_limit);
+        android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            String message;
+            try (SelfAdb adb = SelfAdb.connect(app, 60_000, () -> handler.post(() ->
+                    Toast.makeText(app, R.string.self_adb_allow, Toast.LENGTH_LONG).show()))) {
+                app.getSharedPreferences(SELF_ADB_PREFS, MODE_PRIVATE).edit().putBoolean(SELF_ADB_ALLOWED, true).apply();
+                List<String> closed = adb.killBackground(pkgs);
+                adb.ensureCacheLimit(limit);
+                ActivityManager am = app.getSystemService(ActivityManager.class);
+                ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+                if (am != null) am.getMemoryInfo(mi);
+                message = app.getString(R.string.memory_freed, closed.size(), mi.availMem / (1024 * 1024));
+            } catch (Exception e) {
+                android.util.Log.w("TvHome.Memory", "free memory: " + e);
+                message = app.getString(R.string.self_adb_failed);
+            }
+            String shown = message;
+            handler.post(() -> Toast.makeText(app, shown, Toast.LENGTH_LONG).show());
+        }, "free-memory").start();
+    }
+
+    /**
+     * Play services' config sync can drop the cached-process limit set over adb, so Home puts it back, at most every
+     * few minutes and only once the TV has allowed this launcher's key: it never shows the adb prompt by itself.
+     */
+    private void keepCacheLimit() {
+        int limit = getResources().getInteger(R.integer.cache_limit);
+        if (limit <= 0) return;
+        if (!getSharedPreferences(SELF_ADB_PREFS, MODE_PRIVATE).getBoolean(SELF_ADB_ALLOWED, false)) return;
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (lastCacheLimitCheck != 0 && now - lastCacheLimitCheck < CACHE_LIMIT_CHECK_MS) return;
+        lastCacheLimitCheck = now;
+        android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            try (SelfAdb adb = SelfAdb.connect(app, 0, null)) {
+                adb.ensureCacheLimit(limit);
+            } catch (Exception e) {
+                android.util.Log.w("TvHome.Memory", "cache limit: " + e);
+            }
+        }, "cache-limit").start();
     }
 
     private void addSettingsMenuRow(LinearLayout rows, PopupWindow popup, int title, Runnable action) {
