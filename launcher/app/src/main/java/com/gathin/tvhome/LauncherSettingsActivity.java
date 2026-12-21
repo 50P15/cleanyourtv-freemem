@@ -159,6 +159,8 @@ public final class LauncherSettingsActivity extends Activity {
             choices.edit().putBoolean(FreeMemory.REMOTE_KEY, !FreeMemory.remoteKeyOn(this)).apply();
             refresh();
         });
+        // This fork: Home, the remote helpers and a tested debloat list, from the TV (SetupActivity).
+        findViewById(R.id.setupChoice).setOnClickListener(v -> startActivity(new Intent(this, SetupActivity.class)));
         followThemeChoice = findViewById(R.id.followThemeChoice);
         followThemeChoice.setOnClickListener(v -> {
             if (!hasOnTvChoices()) return;
