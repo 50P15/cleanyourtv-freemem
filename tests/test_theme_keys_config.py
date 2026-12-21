@@ -65,6 +65,13 @@ EXEMPT = {
     "latitude": "docs/sky.md: the sky's place, a build setting no theme can move",
     "longitude": "docs/sky.md: the sky's place, a build setting no theme can move",
 }
+# This fork: "Free up memory"'s build settings, documented in docs/launcher.md and read by FreeMemory.java.
+FORK_EXEMPT = {
+    "cache_limit": "docs/launcher.md: Free up memory, a build setting no theme can move",
+    "free_memory_close_system": "docs/launcher.md: Free up memory, a build setting no theme can move",
+    "free_memory_never_close": "docs/launcher.md: Free up memory, a build setting no theme can move",
+}
+FREE_MEMORY = JAVA_DIR / "FreeMemory.java"
 
 
 def keys_section(body):
@@ -122,7 +129,8 @@ def missing_rows(table_text, config_text, java_sources):
     """The config.xml keys the launcher reads that no row of the Keys table names, EXEMPT aside."""
     read = read_from_config(config_keys(config_text), java_sources)
     rows = table_keys(table_text)
-    return sorted(name for name in read if name not in rows and name not in EXEMPT)
+    return sorted(name for name in read if name not in rows and name not in EXEMPT
+                  and name not in FORK_EXEMPT)
 
 
 def row_for(table_text, key):
@@ -259,6 +267,13 @@ class KeysTableCoversConfigXmlTest(unittest.TestCase):
                                                       f"docs/sky.md page still right?")
                 self.assertNotIn(name, table_keys(self.text),
                                  f"`{name}` is in the Keys table now: drop its EXEMPT entry")
+        free_memory = FREE_MEMORY.read_text(encoding="utf-8")
+        for name in FORK_EXEMPT:
+            with self.subTest(key=name):
+                self.assertIn(name, config, f"`{name}` is gone from config.xml: drop its FORK_EXEMPT entry")
+                self.assertIn(f".{name})", free_memory, f"FreeMemory.java no longer reads `{name}`")
+                self.assertNotIn(name, table_keys(self.text),
+                                 f"`{name}` is in the Keys table now: drop its FORK_EXEMPT entry")
 
 
 class CheckerTest(unittest.TestCase):

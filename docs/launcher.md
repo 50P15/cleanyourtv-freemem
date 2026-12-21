@@ -67,6 +67,11 @@ Click **Settings** for the TV's own settings. Hold OK on it for its menu:
   With `tile_menu` (on by default since 3.3), holding OK on a tile offers **Move**, which picks that app up straight away.
 - **Restart…** while `HomeKeyService` runs, which opens the system power menu (a launcher may not
   restart the TV itself).
+- **Free up memory** (this fork only) force-stops the apps in the background through the TV's own adb, over
+  network debugging (port 5555), which must stay on. The first time it offers **Authorize**, and the TV asks
+  "Allow USB debugging?": tick Always allow. It never stops the launcher, the app that was on screen, apps
+  with an enabled accessibility service, persistent apps or `free_memory_never_close`; system apps only when
+  listed in `free_memory_close_system`. `cache_limit` above 0 also keeps Android's cached-process limit there.
 
 **The tile menu.** With `tile_menu` (on by default since 3.3), holding OK on a tile - or pressing the
 remote's Menu key - opens a small menu: **Add to dock** on a tile outside the dock, **Replace with
@@ -96,6 +101,8 @@ The launcher's own page has these rows, top to bottom:
   transitions; they may use more memory) once animations are on.
 - **Open on start**, only with `open_on_start_choice`: Off, or an app that opens instead of Home the first
   time Home comes up after the TV starts. Once per boot, so Home and Back still reach the launcher.
+- **Free up memory with a held Home** Yes or No (this fork only): with Yes, a held Home mapped to `memory` in
+  `app_keys` (`hold:KEYCODE_HOME:memory`, with `home_long_press_home`) frees memory; with No it goes Home.
 - **Follow theme (reset on-TV choices)**, which clears every choice above. Pushing or resetting a theme
   clears them too.
 - **Choose default home** opens Android's home picker, and **TV system settings** the TV's own settings

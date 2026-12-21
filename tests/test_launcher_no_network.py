@@ -57,7 +57,15 @@ SHIPPED = {
     "yandex.tv.permission.ACCESS_TV_SOURCE",
     # Hisense's Launch Management lists only apps that request it (#3304); BootListing does nothing at boot.
     "android.permission.RECEIVE_BOOT_COMPLETED",
+    # This fork: granted over the TV's own adb so "Free up memory"'s toast shows on Android 13+.
+    "android.permission.POST_NOTIFICATIONS",
 }
+
+# This fork only: "Free up memory" talks to the TV's own adbd on 127.0.0.1:5555, which needs INTERNET.
+# Just these sources may hold a socket, and only to the loopback address (LoopbackOnlyTest).
+FORK_NETWORK_PERMISSIONS = {INTERNET}
+FORK_LOOPBACK_SOURCES = {"SelfAdb.java", "FreeMemory.java"}
+LOOPBACK_CONNECT = re.compile(r'new InetSocketAddress\(\s*"([^"]+)"')
 
 # The shapes a network connection is opened with, in plain Java and in the libraries that wrap it. A
 # mention is enough: `java.net.` covers URL, URLConnection and the socket classes, and an import of
@@ -104,7 +112,7 @@ def network_permissions(names):
 
 def unreviewed_permissions(names):
     """The declared permissions the launcher does not ship, or [] - each one is an owner-visible grant."""
-    return sorted(set(names) - SHIPPED)
+    return sorted(set(names) - SHIPPED - FORK_NETWORK_PERMISSIONS)
 
 
 def network_calls(text):
@@ -120,7 +128,8 @@ def java_files(root=None):
 
 class TreeTest(unittest.TestCase):
     def test_the_launcher_declares_no_network_permission(self):
-        found = network_permissions(permissions_in(MANIFEST.read_text(encoding="utf-8")))
+        found = [name for name in network_permissions(permissions_in(MANIFEST.read_text(encoding="utf-8")))
+                 if name not in FORK_NETWORK_PERMISSIONS]
         self.assertEqual([], found,
                          "launcher/app/src/main/AndroidManifest.xml declares %s: the launcher is "
                          "offline on purpose (AGENTS.md, docs/DOS-AND-DONTS.md), and a build that "
@@ -140,6 +149,8 @@ class TreeTest(unittest.TestCase):
         self.assertGreaterEqual(len(files), 60, "the sweep read %d Java files" % len(files))
         bad = []
         for path in files:
+            if path.name in FORK_LOOPBACK_SOURCES:
+                continue
             for shape in network_calls(path.read_text(encoding="utf-8")):
                 bad.append("%s: %s" % (path.relative_to(ROOT), shape))
         self.assertEqual([], bad, "a launcher source reaches for the network:\n" + "\n".join(bad))
@@ -181,8 +192,21 @@ class TheManifestReader(unittest.TestCase):
 
     def test_the_shipped_manifest_is_quiet(self):
         names = permissions_in(MANIFEST.read_text(encoding="utf-8"))
-        self.assertEqual([], network_permissions(names))
+        self.assertEqual(sorted(FORK_NETWORK_PERMISSIONS), network_permissions(names))
         self.assertEqual([], unreviewed_permissions(names))
+
+
+class LoopbackOnlyTest(unittest.TestCase):
+    """The fork's adb client reaches 127.0.0.1 and nothing else."""
+
+    def test_the_fork_sources_connect_only_to_loopback(self):
+        for name in sorted(FORK_LOOPBACK_SOURCES):
+            text = (SOURCES / "com" / "gathin" / "tvhome" / name).read_text(encoding="utf-8")
+            hosts = LOOPBACK_CONNECT.findall(text)
+            self.assertTrue(hosts, "%s opens no socket the check can read" % name)
+            self.assertEqual({"127.0.0.1"}, set(hosts), "%s connects beyond loopback" % name)
+            self.assertNotIn("HttpURLConnection", text)
+            self.assertNotIn("WebView", text)
 
 
 class TheSweepOverTheSources(unittest.TestCase):
