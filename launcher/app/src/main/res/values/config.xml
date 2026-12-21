@@ -262,6 +262,7 @@
          where the firmware hands KEYCODE_GUIDE (172) to the stock launcher and no app ever receives it. Leave empty
          to omit. -->
     <string-array name="app_keys" translatable="false">
+        <item>hold:KEYCODE_HOME:memory</item>                  <!-- this fork: a held Home frees memory -->
     </string-array>
 
     <!-- Package of the stock launcher, for TVs whose firmware turns it back on after it was disabled. XGIMI's
@@ -298,7 +299,7 @@
          half a second instead, and a tap still opens Home unless Home has a tap entry too (Philips TA1, Google TV 14,
          where the helper has to take Home and the held press used to open the dashboard with its audio output tile).
          A theme's config.json can set it too. Off by default. -->
-    <bool name="home_long_press_home">false</bool>
+    <bool name="home_long_press_home">true</bool>
 
     <!-- Show the Solar Hijri (Shamsi) date used in Iran and Afghanistan, e.g. "27 Mehr 1405", above the
          Gregorian date. -->
