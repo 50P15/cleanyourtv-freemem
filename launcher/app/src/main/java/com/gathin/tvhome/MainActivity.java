@@ -3999,16 +3999,23 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             FreeMemory.run(this, true);
             return;
         }
-        if (!FreeMemory.portOpen()) {
-            Toast.makeText(this, R.string.free_memory_port_closed, Toast.LENGTH_LONG).show();
-            return;
-        }
-        new android.app.AlertDialog.Builder(this)
-                .setTitle(R.string.free_memory)
-                .setMessage(R.string.free_memory_authorize_message)
-                .setPositiveButton(R.string.free_memory_authorize, (dialog, which) -> FreeMemory.run(this, true))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        // The port check is network I/O, which Android refuses on the main thread.
+        new Thread(() -> {
+            boolean open = FreeMemory.portOpen();
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (!open) {
+                    Toast.makeText(this, R.string.free_memory_port_closed, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle(R.string.free_memory)
+                        .setMessage(R.string.free_memory_authorize_message)
+                        .setPositiveButton(R.string.free_memory_authorize, (dialog, which) -> FreeMemory.run(this, true))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+            });
+        }, "adb-port").start();
     }
 
     /**
