@@ -160,6 +160,7 @@ final class SelfAdb implements Closeable {
     private static final String HOME_INTENT = "-a android.intent.action.MAIN -c android.intent.category.HOME";
     /** The only permissions the setup grants. */
     private static final List<String> GRANTABLE = Arrays.asList("android.permission.POST_NOTIFICATIONS",
+            "android.permission.WRITE_SECURE_SETTINGS",
             "android.permission.ACCESS_FINE_LOCATION");
     /** Where the undo record is copied, so it outlives an uninstall of the launcher. */
     static final String SHARED_RECORD = "/sdcard/Download/cleanyourtv-undo.txt";
