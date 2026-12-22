@@ -1134,6 +1134,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onResume() {
         super.onResume();
+        // This fork: "Set up this TV" wrote or put back config.json, which Home reads in onCreate.
+        if (SetupActivity.takeConfigChanged()) {
+            recreate();
+            return;
+        }
         resumed = true;
         inFront = true;
         // A festival that started or ended while Home was in the background: rebuild with or without it.

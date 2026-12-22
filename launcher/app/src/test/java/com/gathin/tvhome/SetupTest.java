@@ -84,7 +84,7 @@ public class SetupTest {
         inputs.put("com.hdmi.driver", "hw");
         Setup.Plan p = Setup.plan(SELF, listed, enabled, set("com.off.app"), stock, set(stock, SELF), 1,
                 Collections.singletonList("com.android.bluetooth"), "cname=com.google.android.tungsten.setupwraith",
-                inputs, set("com.live.tv"));
+                inputs, set("com.live.tv"), false);
         assertEquals(Setup.Home.SWITCH, p.home);
         assertEquals(stock, p.stock);
         assertEquals(Collections.singletonList("com.bloat.one"), p.disable);
@@ -102,7 +102,7 @@ public class SetupTest {
     @Test
     public void unreadInputDriversKeepEverythingOn() {
         Setup.Plan p = Setup.plan(SELF, Arrays.asList("com.bloat.one"), set("com.bloat.one"), set(), SELF, set(SELF),
-                1, Collections.emptyList(), null, null, set());
+                1, Collections.emptyList(), null, null, set(), false);
         assertEquals(Setup.Home.OURS, p.home);
         assertTrue(p.disable.isEmpty());
         assertEquals(Setup.Why.UNCHECKED, p.kept.get("com.bloat.one"));
@@ -112,7 +112,7 @@ public class SetupTest {
     public void launcherxStaysOnWithTheKeyServiceAndASecondUser() {
         String stock = Setup.LAUNCHERX;
         Setup.Plan p = Setup.plan(SELF, Arrays.asList(stock), set(stock, Setup.SMARTDEVICE), set(), stock,
-                set(stock, SELF), 2, Collections.emptyList(), null, ok(stock), set());
+                set(stock, SELF), 2, Collections.emptyList(), null, ok(stock), set(), false);
         assertEquals(Setup.Home.SWITCH_KEEP_STOCK, p.home);
         assertEquals(Setup.Why.HOME, p.kept.get(stock));
     }
@@ -121,9 +121,27 @@ public class SetupTest {
     public void anUnknownHomeIsLeftAndItsClaimantsKept() {
         Setup.Plan p = Setup.plan(SELF, Arrays.asList("com.other.launcher"), set("com.other.launcher"), set(),
                 "com.other.launcher", set("com.other.launcher", SELF), 1, Collections.emptyList(), null,
-                ok("com.other.launcher"), set());
+                ok("com.other.launcher"), set(), false);
         assertEquals(Setup.Home.LEAVE, p.home);
         assertEquals(Setup.Why.HOME, p.kept.get("com.other.launcher"));
+    }
+
+    @Test
+    public void aModelThatRedirectsHomeKeepsTheStockLauncher() {
+        String stock = "com.google.android.tvlauncher";
+        Setup.Plan p = Setup.plan(SELF, Arrays.asList(stock, "com.bloat.one"), set(stock, "com.bloat.one"), set(),
+                stock, set(stock, SELF), 1, Collections.emptyList(), null, ok(stock, "com.bloat.one"), set(), true);
+        assertEquals(Setup.Home.REDIRECT, p.home);
+        assertEquals(Setup.Why.HOME, p.kept.get(stock));
+        assertEquals(Collections.singletonList("com.bloat.one"), p.disable);
+    }
+
+    @Test
+    public void theHeldHomeIsAddedOnlyWhenTheModelLeavesItFree() {
+        assertEquals(Arrays.asList("KEYCODE_ALL_APPS:home", Setup.MEMORY_HOLD),
+                Setup.forkAppKeys(Arrays.asList("KEYCODE_ALL_APPS:home")));
+        assertEquals(Arrays.asList("hold:KEYCODE_HOME:notifications"),
+                Setup.forkAppKeys(Arrays.asList("hold:KEYCODE_HOME:notifications")));
     }
 
     @Test

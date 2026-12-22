@@ -52,6 +52,17 @@ cd launcher
 TV_HOST=192.168.1.50 ./build-and-install.sh
 ```
 
+### Sin ordenador: «Configurar este aparato»
+
+Instala el APK, ábrelo desde la lista de apps y sigue el asistente, que se abre solo la primera vez. Si no, está en
+Ajustes del launcher. Explica paso a paso cómo activar las Opciones de desarrollador y la depuración por red.
+Después:
+
+1. Pone el launcher como Inicio y activa las ayudas del mando.
+2. Propone las listas de debloat de `examples/` que encajan con el modelo y los ajustes del launcher de ese modelo
+   (`config.json`), sin pisar los que ya tengas.
+3. Enseña el plan y no cambia nada hasta pulsar **Aplicar**. **Deshacer todo** lo devuelve todo como estaba.
+
 Todo lo demás (requisitos, desinstalar, temas, configuración) está en la
 [documentación del proyecto original](../README.md) y en [docs/launcher.md](../docs/launcher.md).
 
