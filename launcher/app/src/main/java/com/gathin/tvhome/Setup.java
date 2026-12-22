@@ -32,7 +32,11 @@ final class Setup {
 
     enum Why { CORE, SELF, KEEP, HOME, WIFI, INPUT, UNCHECKED, HANDLER }
 
-    enum Home { OURS, SWITCH, SWITCH_KEEP_STOCK, LEAVE }
+    /** REDIRECT: the model's config.json sets stock_home_redirect, so the stock launcher stays Home (and on). */
+    enum Home { OURS, SWITCH, SWITCH_KEEP_STOCK, REDIRECT, LEAVE }
+
+    /** The fork's held Home, added to a model's app_keys that has no held-Home entry of its own. */
+    static final String MEMORY_HOLD = "hold:KEYCODE_HOME:memory";
 
     private static final Pattern NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+");
     private static final Pattern CLAIM = Pattern.compile("(?m)^\\s*([A-Za-z0-9_.]+)/[A-Za-z0-9_.$]+");
@@ -175,14 +179,16 @@ final class Setup {
      */
     static Plan plan(String self, List<String> listed, Set<String> enabled, Set<String> disabled, String homePkg,
             Set<String> homeClaimants, int users, Collection<String> keep, String wifiOwners,
-            Map<String, String> inputs, Set<String> handlers) {
+            Map<String, String> inputs, Set<String> handlers, boolean stockHomeRedirect) {
         Plan plan = new Plan();
         plan.homePkg = homePkg;
         if (homePkg.equals(self)) {
             plan.home = Home.OURS;
         } else {
             plan.stock = stockLauncher(homePkg, homeClaimants);
-            if (plan.stock != null) {
+            if (stockHomeRedirect) {
+                plan.home = Home.REDIRECT;
+            } else if (plan.stock != null) {
                 boolean guard = plan.stock.equals(LAUNCHERX) && enabled.contains(SMARTDEVICE) && users > 1;
                 plan.home = guard ? Home.SWITCH_KEEP_STOCK : Home.SWITCH;
             }
@@ -216,6 +222,17 @@ final class Setup {
             else if (!p.equals(plan.stock)) plan.disable.add(p);
         }
         return plan;
+    }
+
+    /**
+     * A model's app_keys for this fork: as they are, plus the held Home that frees memory when none of them already
+     * gives a held Home a job (a config.json app_keys replaces config.xml's, which hold it).
+     */
+    static List<String> forkAppKeys(List<String> keys) {
+        List<String> out = new ArrayList<>(keys);
+        for (String k : keys) if (k.trim().startsWith("hold:KEYCODE_HOME:")) return out;
+        out.add(MEMORY_HOLD);
+        return out;
     }
 
     /** SelfAdb.inputDrivers' lines as package -> "hw" / "ok" / "unchecked"; null without its end marker. */

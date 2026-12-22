@@ -160,7 +160,7 @@
     <string name="self_adb_allow">Acepta «Permitir depuración USB» en la TV (marca Permitir siempre) para que el lanzador pueda cerrar apps</string>
     <string name="self_adb_failed">No se pudieron cerrar apps: la depuración por red tiene que estar activa y este lanzador permitido</string>
     <string name="setup_title">Configurar este aparato</string>
-    <string name="setup_intro">Hace desde la tele lo que el script de instalación hace desde un ordenador: pone este lanzador como pantalla de inicio, activa sus ayudas del mando (botones Inicio y Entrada) y, si quieres, desactiva apps preinstaladas con una lista probada en el mismo modelo. Primero enseña el plan y no cambia nada hasta pulsar Aplicar. No desinstala nada, y Deshacer todo lo vuelve a activar.\n\nNecesita la depuración por red (puerto 5555) activa en Opciones de desarrollador. La tele preguntará «¿Permitir depuración USB?»: marca Permitir siempre y acepta.</string>
+    <string name="setup_intro">Hace desde la tele lo que el script de instalación hace desde un ordenador: pone este lanzador como pantalla de inicio, activa sus ayudas del mando (botones Inicio y Entrada) y, si quieres, desactiva apps preinstaladas con una lista probada en el mismo modelo. Primero enseña el plan y no cambia nada hasta pulsar Aplicar. No desinstala nada, y Deshacer todo lo vuelve a activar.</string>
     <string name="setup_undo_hint">Una configuración anterior desactivó apps. Deshacer todo las vuelve a activar; hay una copia de la lista en %1$s.</string>
     <string name="setup_connect">Conectar</string>
     <string name="setup_connecting">Conectando… si la tele pregunta «¿Permitir depuración USB?», marca Permitir siempre y acepta.</string>
@@ -179,6 +179,7 @@
     <string name="setup_plan_home_keep">Inicio: este lanzador pasa a ser Inicio y %1$s sigue activo (lo necesitan un segundo usuario de Android y el servicio de teclas del fabricante, #2973).</string>
     <string name="setup_plan_home_leave">Inicio: %1$s no es un lanzador de fábrica conocido, así que Inicio se deja como está. Elígelo en Ajustes del lanzador > Elegir inicio predeterminado.</string>
     <string name="setup_plan_services">Ayudas del mando: se activan los servicios de los botones Inicio y Entrada.</string>
+    <string name="setup_plan_secure">Los ajustes de este modelo piden que Inicio recupere las ayudas del mando tras un cierre forzado (restore_key_services), así que también se da permiso al lanzador para cambiar ajustes seguros (WRITE_SECURE_SETTINGS).</string>
     <string name="setup_plan_list">Lista: %1$s</string>
     <string name="setup_plan_counts">%1$d de sus apps ya están desactivadas y %2$d no están en esta tele.</string>
     <string name="setup_plan_disable">Se desactivan (%1$d):</string>
@@ -204,4 +205,21 @@
     <string name="setup_disable_failed">No se pudo desactivar %1$s.</string>
     <string name="setup_done">Hecho: %1$d apps desactivadas, %2$d fallos. Pulsa Inicio para ver el lanzador.</string>
     <string name="setup_undo_done">Deshecho: %1$d apps activadas de nuevo.</string>
+    <string name="setup_step">Paso %1$d de 3 · %2$s</string>
+    <string name="setup_guide">Antes de Conectar, una vez por tele:\n1. Ajustes > Preferencias del dispositivo > Información (en algunas teles Ajustes > Sistema > Información): pulsa OK 7 veces sobre Compilación (o Compilación del SO de Android TV), hasta que la tele diga que ya eres desarrollador.\n2. Vuelve a Preferencias del dispositivo (o Sistema), entra en Opciones para desarrolladores y activa Depuración por USB y, si aparece, Depuración por red o ADB por red.\n3. Vuelve aquí y pulsa Conectar. Abrir ajustes te lleva directamente.</string>
+    <string name="setup_open_settings">Abrir ajustes</string>
+    <string name="setup_no_settings">Esta tele no ha abierto sus ajustes desde aquí: ábrelos con el mando.</string>
+    <string name="setup_has_config">(con sus ajustes del lanzador)</string>
+    <string name="setup_plan_home_redirect">Inicio: los ajustes de este modelo mantienen %1$s como Inicio (stock_home_redirect): sigue activo y el botón Inicio te trae a este lanzador.</string>
+    <string name="setup_plan_config_none">Ajustes del lanzador: este modelo no tiene ajustes propios.</string>
+    <string name="setup_plan_config_unreadable">Ajustes del lanzador: no se puede leer el config.json de esta tele, así que se deja como está.</string>
+    <string name="setup_plan_config_off">Ajustes del lanzador: no se aplican los de este modelo.</string>
+    <string name="setup_plan_config_nothing">Ajustes del lanzador: esta tele ya tiene todos los de este modelo.</string>
+    <string name="setup_plan_config_add">Ajustes del lanzador para este modelo (botones del mando, dock, etc.) que se añaden a config.json: %1$s</string>
+    <string name="setup_plan_config_kept">Se dejan como los tiene tu tema: %1$s</string>
+    <string name="setup_config_skip">Sin ajustes del modelo</string>
+    <string name="setup_config_use">Con ajustes del modelo</string>
+    <string name="setup_config_done">Ajustes del lanzador añadidos: %1$s.</string>
+    <string name="setup_config_failed">No se pudieron escribir los ajustes del lanzador (config.json).</string>
+    <string name="setup_config_restored">Ajustes del lanzador devueltos a como estaban.</string>
 </resources>

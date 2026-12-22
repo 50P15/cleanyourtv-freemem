@@ -52,7 +52,8 @@ android {
 }
 
 // This fork: the tested lists of examples/ as one asset, assets/debloat-lists.tsv, for "Set up this TV"
-// (SetupActivity, Setup.parseLists): per list "folder/file TAB brand TAB tv TAB pkg pkg ...", comments dropped.
+// (SetupActivity, Setup.parseLists): per list "folder/file TAB brand TAB tv TAB pkg pkg ...", comments dropped;
+// and each folder's config.json as assets/configs/<folder>.json.
 def debloatListsDir = layout.buildDirectory.dir('generated/debloatLists').get().asFile
 def examplesDir = rootProject.file('../examples')
 def generateDebloatLists = tasks.register('generateDebloatLists') {
@@ -62,6 +63,7 @@ def generateDebloatLists = tasks.register('generateDebloatLists') {
         def name = ~/[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+/
         def clean = { String v -> (v ?: '').replaceAll(/[\t\r\n]+/, ' ').trim() }
         def out = new StringBuilder()
+        debloatListsDir.mkdirs()
         examplesDir.listFiles().findAll { it.isDirectory() }.sort { it.name }.each { dir ->
             def info = [:]
             def json = new File(dir, 'tv.json')
@@ -77,7 +79,13 @@ def generateDebloatLists = tasks.register('generateDebloatLists') {
                 if (pkgs) out << "${dir.name}/${f.name}\t${clean(info.brand as String)}\t${clean(info.tv as String)}\t${pkgs.join(' ')}\n"
             }
         }
-        debloatListsDir.mkdirs()
+        // The model's launcher settings beside its list, offered by the setup as assets/configs/<folder>.json.
+        def configs = new File(debloatListsDir, 'configs')
+        configs.deleteDir()
+        configs.mkdirs()
+        examplesDir.listFiles().findAll { new File(it, 'config.json').isFile() }.each { dir ->
+            new File(configs, "${dir.name}.json").bytes = new File(dir, 'config.json').bytes
+        }
         new File(debloatListsDir, 'debloat-lists.tsv').setText(out.toString(), 'UTF-8')
     }
 }

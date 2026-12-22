@@ -169,7 +169,7 @@
     <string name="self_adb_allow">Allow \"USB debugging\" on the TV (tick Always allow) so the launcher can close apps</string>
     <string name="self_adb_failed">Couldn\'t close apps: network debugging must be on and this launcher allowed</string>
     <string name="setup_title">Set up this TV</string>
-    <string name="setup_intro">This does from the TV what the install script does from a computer: it makes this launcher the home screen, turns on its remote helpers (Home and Input buttons) and, if you choose, switches off preinstalled apps with a list tested on the same model. It shows the plan first and changes nothing until Apply. Nothing is uninstalled, and Undo all switches everything back on.\n\nIt needs network debugging (port 5555) on in Developer options. The TV then asks \"Allow USB debugging?\": tick Always allow and accept.</string>
+    <string name="setup_intro">This does from the TV what the install script does from a computer: it makes this launcher the home screen, turns on its remote helpers (Home and Input buttons) and, if you choose, switches off preinstalled apps with a list tested on the same model. It shows the plan first and changes nothing until Apply. Nothing is uninstalled, and Undo all switches everything back on.</string>
     <string name="setup_undo_hint">A previous setup switched apps off. Undo all switches them back on; a copy of the list is in %1$s.</string>
     <string name="setup_connect">Connect</string>
     <string name="setup_connecting">Connecting… if the TV asks \"Allow USB debugging?\", tick Always allow and accept.</string>
@@ -188,6 +188,7 @@
     <string name="setup_plan_home_keep">Home: this launcher becomes Home and %1$s stays on (a second Android user and the vendor key service need it, #2973).</string>
     <string name="setup_plan_home_leave">Home: %1$s is not a stock launcher this knows, so Home is left as it is. Choose it in Launcher settings > Choose default home.</string>
     <string name="setup_plan_services">Remote helpers: the Home and Input button services are turned on.</string>
+    <string name="setup_plan_secure">This model\'s settings ask Home to put the remote helpers back after a force stop (restore_key_services), so the launcher is also allowed to change secure settings (WRITE_SECURE_SETTINGS).</string>
     <string name="setup_plan_list">List: %1$s</string>
     <string name="setup_plan_counts">%1$d of its apps are already off and %2$d are not on this TV.</string>
     <string name="setup_plan_disable">Switched off (%1$d):</string>
@@ -213,4 +214,21 @@
     <string name="setup_disable_failed">Could not switch off %1$s.</string>
     <string name="setup_done">Done: %1$d apps switched off, %2$d failed. Press Home to see the launcher.</string>
     <string name="setup_undo_done">Undone: %1$d apps switched back on.</string>
+    <string name="setup_step">Step %1$d of 3 · %2$s</string>
+    <string name="setup_guide">Before Connect, once per TV:\n1. Settings > Device Preferences > About (on some TVs Settings > System > About): press OK on Build (or Android TV OS build) 7 times, until the TV says you are a developer.\n2. Back in Device Preferences (or System), open Developer options and turn on USB debugging, and Network debugging or ADB over network if the TV lists it.\n3. Come back here and press Connect. Open settings below takes you there.</string>
+    <string name="setup_open_settings">Open settings</string>
+    <string name="setup_no_settings">This TV did not open its settings from here: open them with the remote.</string>
+    <string name="setup_has_config">(with its launcher settings)</string>
+    <string name="setup_plan_home_redirect">Home: this model\'s settings keep %1$s as Home (stock_home_redirect): it stays on, and the Home button brings you to this launcher.</string>
+    <string name="setup_plan_config_none">Launcher settings: this model has none of its own.</string>
+    <string name="setup_plan_config_unreadable">Launcher settings: the config.json on this TV cannot be read, so it is left as it is.</string>
+    <string name="setup_plan_config_off">Launcher settings: this model\'s are not applied.</string>
+    <string name="setup_plan_config_nothing">Launcher settings: this TV already has every one of this model\'s.</string>
+    <string name="setup_plan_config_add">Launcher settings for this model (remote buttons, dock and so on) added to config.json: %1$s</string>
+    <string name="setup_plan_config_kept">Kept as your theme sets them: %1$s</string>
+    <string name="setup_config_skip">Without model settings</string>
+    <string name="setup_config_use">With model settings</string>
+    <string name="setup_config_done">Launcher settings added: %1$s.</string>
+    <string name="setup_config_failed">Could not write the launcher settings (config.json).</string>
+    <string name="setup_config_restored">Launcher settings put back as they were.</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.gathin.tvhome;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -9,6 +10,7 @@ import android.content.pm.ResolveInfo;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -24,6 +26,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -32,6 +35,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /**
  * This fork's "Set up this TV": build-and-install.sh's steps and a tested list of examples/ applied from the TV itself,
@@ -43,6 +50,9 @@ public class SetupActivity extends Activity {
     private static final String PREFS = "setup";
     private static final String OFFERED = "offered";
     private static final String RECORD = "setup-record.txt";
+    /** config.json as it was before the first setup that changed it; CONFIG_NONE when there was none. */
+    private static final String CONFIG_BACKUP = "config-before-setup.json", CONFIG_NONE = "config-before-setup.none";
+    private static volatile boolean configChanged;
     private static final int MAX_LISTS = 6;
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -57,6 +67,22 @@ public class SetupActivity extends Activity {
     private int users;
     private List<Setup.Match> matches = new ArrayList<>();
     private Setup.Plan plan;
+    // The chosen list and what the TV answered for it, so the plan can be redone without asking again.
+    private Setup.TestedList list;
+    private String wifi;
+    private Map<String, String> inputs;
+    private Set<String> handlers;
+    // The model's config.json (assets/configs), the one on the TV now, and the two merged.
+    private JSONObject modelConfig, currentConfig, mergedConfig;
+    private final List<String> addedKeys = new ArrayList<>(), keptKeys = new ArrayList<>();
+    private boolean useConfig = true;
+
+    /** True once after the setup wrote or put back config.json: Home recreates itself to read it. */
+    static boolean takeConfigChanged() {
+        if (!configChanged) return false;
+        configChanged = false;
+        return true;
+    }
 
     /** Once, on a TV where this launcher is not Home yet: the first start after an APK install. */
     static boolean shouldOffer(Context ctx) {
@@ -116,13 +142,33 @@ public class SetupActivity extends Activity {
     // ---- Screens
 
     private void showIntro() {
-        String text = getString(R.string.setup_intro);
-        if (!readRecord().isEmpty()) text += "\n\n" + getString(R.string.setup_undo_hint, SelfAdb.SHARED_RECORD);
+        title.setText(getString(R.string.setup_step, 1, getString(R.string.setup_title)));
+        String text = getString(R.string.setup_intro) + "\n\n" + getString(R.string.setup_guide);
+        if (hasUndo()) text += "\n\n" + getString(R.string.setup_undo_hint, SelfAdb.SHARED_RECORD);
         show(text);
-        List<Object> b = new ArrayList<>(Arrays.asList(R.string.setup_connect, (Runnable) this::connect));
-        if (!readRecord().isEmpty()) b.addAll(Arrays.asList(R.string.setup_undo, (Runnable) this::undo));
+        List<Object> b = new ArrayList<>(Arrays.asList(R.string.setup_connect, (Runnable) this::connect,
+                R.string.setup_open_settings, (Runnable) this::openDeveloperSettings));
+        if (hasUndo()) b.addAll(Arrays.asList(R.string.setup_undo, (Runnable) this::undo));
         b.addAll(Arrays.asList(R.string.setup_close, (Runnable) this::finish));
         setButtons(b.toArray());
+    }
+
+    private boolean hasUndo() {
+        return !readRecord().isEmpty() || new File(getFilesDir(), CONFIG_BACKUP).exists()
+                || new File(getFilesDir(), CONFIG_NONE).exists();
+    }
+
+    /** Developer options when the TV has them on already, else the page with the build number, else Settings. */
+    private void openDeveloperSettings() {
+        for (String action : new String[]{Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS,
+                Settings.ACTION_DEVICE_INFO_SETTINGS, Settings.ACTION_SETTINGS}) {
+            try {
+                startActivity(new Intent(action));
+                return;
+            } catch (ActivityNotFoundException | SecurityException ignored) {
+            }
+        }
+        Toast.makeText(this, R.string.setup_no_settings, Toast.LENGTH_LONG).show();
     }
 
     private void connect() {
@@ -143,11 +189,13 @@ public class SetupActivity extends Activity {
     }
 
     private void showLists() {
+        title.setText(getString(R.string.setup_step, 2, getString(R.string.setup_title)));
         String tv = Build.MANUFACTURER + " " + Build.MODEL;
         show(getString(matches.isEmpty() ? R.string.setup_no_match : R.string.setup_pick_list, tv));
         for (Setup.Match m : matches) {
             String label = getString(R.string.setup_list_row, m.list.tv, m.present, m.list.packages.size())
                     + "\n" + m.list.id;
+            if (hasAsset(configAsset(m.list))) label += "  " + getString(R.string.setup_has_config);
             option(label, () -> buildPlan(m.list));
         }
         option(getString(R.string.setup_no_list), () -> buildPlan(null));
@@ -155,38 +203,122 @@ public class SetupActivity extends Activity {
         if (options.getChildCount() > 0) options.getChildAt(0).requestFocus();
     }
 
-    private void buildPlan(Setup.TestedList list) {
+    private void buildPlan(Setup.TestedList chosen) {
+        list = chosen;
+        useConfig = true;
         show(getString(R.string.setup_checking));
         setButtons();
         background(adb -> {
             List<String> listed = list == null ? Collections.emptyList() : list.packages;
             List<String> check = new ArrayList<>();
             for (String p : listed) if (enabled.contains(p) && !Setup.core(p)) check.add(p);
-            String wifi = null;
+            wifi = null;
             if (check.contains(Setup.SETUPWRAITH)) {
                 String w = adb.wifiOwners();
                 if (w.contains("WIFI-READ") && w.contains("cname=")) wifi = w;
             }
-            Map<String, String> inputs = check.isEmpty() ? Collections.emptyMap() : Setup.inputs(adb.inputDrivers(check));
-            Set<String> handlers = Setup.claimants(adb.handlers());
-            plan = Setup.plan(getPackageName(), listed, enabled, disabled, homePkg, claimants, users,
-                    Arrays.asList(getResources().getStringArray(R.array.free_memory_never_close)), wifi, inputs,
-                    handlers);
-            runOnUiThread(() -> showPlan(list));
+            inputs = check.isEmpty() ? Collections.emptyMap() : Setup.inputs(adb.inputDrivers(check));
+            handlers = Setup.claimants(adb.handlers());
+            modelConfig = null;
+            if (list != null && hasAsset(configAsset(list))) {
+                try {
+                    modelConfig = new JSONObject(asset(configAsset(list)));
+                } catch (JSONException e) {
+                    Log.w(TAG, "model config: " + e);
+                }
+            }
+            currentConfig = readConfig();
+            runOnUiThread(this::showPlan);
         });
     }
 
-    private void showPlan(Setup.TestedList list) {
+    private static String configAsset(Setup.TestedList l) {
+        int slash = l.id.indexOf('/');
+        return "configs/" + (slash > 0 ? l.id.substring(0, slash) : l.id) + ".json";
+    }
+
+    /** The config.json Home reads now, or an empty object; null when it is there but cannot be read. */
+    private JSONObject readConfig() {
+        File dir = Config.dir(this);
+        File f = dir == null ? null : new File(dir, Config.FILE_NAME);
+        if (f == null || !f.isFile()) return new JSONObject();
+        try {
+            return new JSONObject(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+        } catch (IOException | JSONException e) {
+            return null;
+        }
+    }
+
+    /**
+     * The model's keys added to the config.json on the TV: a key the TV's own theme already sets keeps the theme's
+     * value. app_keys keeps this fork's held Home (Setup.forkAppKeys).
+     */
+    private void mergeConfig() throws JSONException {
+        addedKeys.clear();
+        keptKeys.clear();
+        mergedConfig = null;
+        if (modelConfig == null || currentConfig == null) return;
+        mergedConfig = new JSONObject(currentConfig.toString());
+        for (java.util.Iterator<String> it = modelConfig.keys(); it.hasNext(); ) {
+            String key = it.next();
+            if (currentConfig.has(key)) {
+                keptKeys.add(key);
+                continue;
+            }
+            Object value = modelConfig.get(key);
+            if (key.equals("app_keys") && value instanceof JSONArray) {
+                List<String> keys = new ArrayList<>();
+                JSONArray a = (JSONArray) value;
+                for (int i = 0; i < a.length(); i++) keys.add(a.optString(i));
+                value = new JSONArray(Setup.forkAppKeys(keys));
+            }
+            mergedConfig.put(key, value);
+            addedKeys.add(key);
+        }
+    }
+
+    /** The config Home will read after Apply. */
+    private JSONObject effectiveConfig() {
+        if (useConfig && mergedConfig != null && !addedKeys.isEmpty()) return mergedConfig;
+        return currentConfig == null ? new JSONObject() : currentConfig;
+    }
+
+    private void showPlan() {
+        try {
+            mergeConfig();
+        } catch (JSONException e) {
+            Log.w(TAG, "merge: " + e);
+            mergedConfig = null;
+        }
+        List<String> listed = list == null ? Collections.<String>emptyList() : list.packages;
+        boolean redirect = !effectiveConfig().optString("stock_home_redirect", "").trim().isEmpty();
+        plan = Setup.plan(getPackageName(), listed, enabled, disabled, homePkg, claimants, users,
+                Arrays.asList(getResources().getStringArray(R.array.free_memory_never_close)), wifi, inputs,
+                handlers, redirect);
+        title.setText(getString(R.string.setup_step, 3, getString(R.string.setup_title)));
         StringBuilder s = new StringBuilder();
         s.append(getString(R.string.setup_plan_intro)).append("\n\n");
         switch (plan.home) {
             case OURS: s.append(getString(R.string.setup_plan_home_ours)); break;
             case SWITCH: s.append(getString(R.string.setup_plan_home_switch, plan.stock)); break;
             case SWITCH_KEEP_STOCK: s.append(getString(R.string.setup_plan_home_keep, plan.stock)); break;
+            case REDIRECT: s.append(getString(R.string.setup_plan_home_redirect, plan.homePkg)); break;
             default: s.append(getString(R.string.setup_plan_home_leave, plan.homePkg.isEmpty() ? "?" : plan.homePkg));
         }
         s.append("\n").append(getString(R.string.setup_plan_services));
+        if (effectiveConfig().optBoolean("restore_key_services", false)) {
+            s.append("\n").append(getString(R.string.setup_plan_secure));
+        }
         if (list != null) {
+            s.append("\n\n");
+            if (modelConfig == null) s.append(getString(R.string.setup_plan_config_none));
+            else if (currentConfig == null || mergedConfig == null) s.append(getString(R.string.setup_plan_config_unreadable));
+            else if (!useConfig) s.append(getString(R.string.setup_plan_config_off));
+            else if (addedKeys.isEmpty()) s.append(getString(R.string.setup_plan_config_nothing));
+            else s.append(getString(R.string.setup_plan_config_add, String.join(", ", addedKeys)));
+            if (modelConfig != null && useConfig && !keptKeys.isEmpty()) {
+                s.append("\n").append(getString(R.string.setup_plan_config_kept, String.join(", ", keptKeys)));
+            }
             s.append("\n\n").append(getString(R.string.setup_plan_list, list.id));
             s.append("\n").append(getString(R.string.setup_plan_counts, plan.alreadyOff, plan.missing));
             s.append("\n\n").append(getString(R.string.setup_plan_disable, plan.disable.size()));
@@ -199,8 +331,17 @@ public class SetupActivity extends Activity {
             }
         }
         show(s.toString());
-        setButtons(R.string.setup_apply, (Runnable) this::apply, R.string.setup_back, (Runnable) this::showLists,
-                R.string.setup_close, (Runnable) this::finish);
+        List<Object> b = new ArrayList<>(Arrays.asList(R.string.setup_apply, (Runnable) this::apply));
+        if (modelConfig != null && mergedConfig != null && (useConfig ? !addedKeys.isEmpty() : true)) {
+            b.addAll(Arrays.asList(useConfig ? R.string.setup_config_skip : R.string.setup_config_use,
+                    (Runnable) () -> {
+                        useConfig = !useConfig;
+                        showPlan();
+                    }));
+        }
+        b.addAll(Arrays.asList(R.string.setup_back, (Runnable) this::showLists, R.string.setup_close,
+                (Runnable) this::finish));
+        setButtons(b.toArray());
     }
 
     private String why(Setup.Why w) {
@@ -220,6 +361,8 @@ public class SetupActivity extends Activity {
 
     private void apply() {
         Setup.Plan p = plan;
+        JSONObject writeConfig = useConfig && mergedConfig != null && !addedKeys.isEmpty() ? mergedConfig : null;
+        boolean secure = effectiveConfig().optBoolean("restore_key_services", false);
         show(getString(R.string.setup_applying));
         setButtons();
         background(adb -> {
@@ -230,6 +373,11 @@ public class SetupActivity extends Activity {
             if (!adb.writeSharedRecord(record)) log(getString(R.string.setup_record_shared_failed));
             if (Build.VERSION.SDK_INT >= 33) adb.grant(self, "android.permission.POST_NOTIFICATIONS");
             adb.grant(self, "android.permission.ACCESS_FINE_LOCATION");
+            if (secure) adb.grant(self, "android.permission.WRITE_SECURE_SETTINGS");
+            if (writeConfig != null) {
+                if (writeConfigFile(writeConfig)) log(getString(R.string.setup_config_done, String.join(", ", addedKeys)));
+                else log(getString(R.string.setup_config_failed));
+            }
             String me = self + "/" + MainActivity.class.getName();
             if (handOver || p.home == Setup.Home.SWITCH_KEEP_STOCK) {
                 // As build-and-install.sh: the stock launcher off first, then the preference, which Android
@@ -280,6 +428,7 @@ public class SetupActivity extends Activity {
                 if (w[0].equals("stock")) stock = w[1];
             }
             if (stock != null) adb.setHome(adb.homeActivityOf(stock));
+            if (restoreConfigFile()) log(getString(R.string.setup_config_restored));
             writeRecord(Collections.emptyList());
             adb.writeSharedRecord(Collections.emptyList());
             log(getString(R.string.setup_undo_done, on));
@@ -353,6 +502,54 @@ public class SetupActivity extends Activity {
     private void writeRecord(List<String> lines) throws IOException {
         Files.write(new File(getFilesDir(), RECORD).toPath(),
                 (String.join("\n", lines) + "\n").getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** Writes config.json, keeping the one it replaces (or that there was none) the first time, for Undo all. */
+    private boolean writeConfigFile(JSONObject config) {
+        File dir = Config.dir(this);
+        if (dir == null) return false;
+        try {
+            Files.createDirectories(dir.toPath());
+            File f = new File(dir, Config.FILE_NAME);
+            File backup = new File(getFilesDir(), CONFIG_BACKUP), none = new File(getFilesDir(), CONFIG_NONE);
+            if (!backup.exists() && !none.exists()) {
+                if (f.isFile()) Files.copy(f.toPath(), backup.toPath());
+                else Files.write(none.toPath(), new byte[0]);
+            }
+            Files.write(f.toPath(), config.toString(2).getBytes(StandardCharsets.UTF_8));
+            configChanged = true;
+            return true;
+        } catch (IOException | JSONException e) {
+            Log.w(TAG, "config: " + e);
+            return false;
+        }
+    }
+
+    /** Puts back the config.json from before the first setup; true when there was one to put back. */
+    private boolean restoreConfigFile() {
+        File backup = new File(getFilesDir(), CONFIG_BACKUP), none = new File(getFilesDir(), CONFIG_NONE);
+        File dir = Config.dir(this);
+        if (dir == null || (!backup.exists() && !none.exists())) return false;
+        try {
+            File f = new File(dir, Config.FILE_NAME);
+            if (backup.exists()) Files.copy(backup.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            else Files.deleteIfExists(f.toPath());
+            Files.deleteIfExists(backup.toPath());
+            Files.deleteIfExists(none.toPath());
+            configChanged = true;
+            return true;
+        } catch (IOException e) {
+            Log.w(TAG, "config undo: " + e);
+            return false;
+        }
+    }
+
+    private boolean hasAsset(String name) {
+        try (InputStream ignored = getAssets().open(name)) {
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     private String asset(String name) throws IOException {

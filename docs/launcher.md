@@ -107,9 +107,12 @@ The launcher's own page has these rows, top to bottom:
   a computer, through the TV's own adb on port 5555: it makes the launcher Home (the stock launcher off, rolled
   back if Home does not land here), turns on InputKeyService and HomeKeyService and, if chosen, applies a list
   from `examples/` (built into the APK) with the same guards: core packages, Home, the setupwraith Wi-Fi owner,
-  input drivers and the apps that open inputs or Settings stay on. It shows the plan before Apply, records the
+  input drivers and the apps that open inputs or Settings stay on. The model's `config.json` (also built in) is
+  offered too: only the keys the TV's own `config.json` does not set are added, `app_keys` keeps the held Home,
+  `stock_home_redirect` keeps the stock launcher on as Home, and `restore_key_services` also grants
+  WRITE_SECURE_SETTINGS. The intro walks through turning on Developer options. It shows the plan before Apply, records the
   packages first (also in `/sdcard/Download/cleanyourtv-undo.txt`, a list `tools/restore.sh` takes) and **Undo
-  all** switches them back on. It opens by itself the first time the launcher is started from the app list on a
+  all** switches them back on and puts the previous `config.json` back. It opens by itself the first time the launcher is started from the app list on a
   TV where it is not Home yet.
 - **Follow theme (reset on-TV choices)**, which clears every choice above. Pushing or resetting a theme
   clears them too.
