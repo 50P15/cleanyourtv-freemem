@@ -62,8 +62,10 @@ Ajustes del launcher. Explica paso a paso cómo activar las Opciones de desarrol
 Después:
 
 1. Pone el launcher como Inicio y activa las ayudas del mando.
-2. Propone las listas de debloat de `examples/` que encajan con el modelo y los ajustes del launcher de ese modelo
-   (`config.json`), sin pisar los que ya tengas.
+2. Propone la lista de debloat de `examples/` probada en tu modelo y los ajustes del launcher de ese modelo
+   (`config.json`), sin pisar los que ya tengas. Las listas de otros modelos parecidos solo salen si las pides
+   (o si tu modelo no tiene lista), con un aviso. «Solo configurar el lanzador» no desactiva ninguna app.
+   Las apps opcionales de la lista (líneas comentadas) salen en una lista con casillas, sin marcar.
 3. Enseña el plan y no cambia nada hasta pulsar **Aplicar**. **Deshacer todo** lo devuelve todo como estaba.
 
 Todo lo demás (requisitos, desinstalar, temas, configuración) está en la
