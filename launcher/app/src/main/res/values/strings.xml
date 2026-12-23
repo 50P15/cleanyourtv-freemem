@@ -164,6 +164,14 @@
     <string name="free_memory">Free up memory</string>
     <string name="memory_freed">Freed memory: %1$d apps closed · %2$d MB free</string>
     <string name="free_memory_remote_state">Free up memory with a held Home: %1$s</string>
+    <string name="free_memory_keep_state">Apps Free up memory never closes: %1$s</string>
+    <string name="free_memory_keep_title">Never closed by Free up memory</string>
+    <string name="free_memory_keep_by_theme">(theme)</string>
+    <string name="free_memory_keep_theme_fixed">The theme keeps this app open (free_memory_keep_apps in its config.json).</string>
+    <string name="tile_keep_open">Keep open when freeing memory</string>
+    <string name="tile_allow_close">Let Free up memory close it</string>
+    <string name="free_memory_keep_added">%1$s stays open when freeing memory</string>
+    <string name="free_memory_keep_removed">Free up memory can close %1$s again</string>
     <string name="free_memory_authorize">Authorize</string>
     <string name="free_memory_authorize_message">To close apps, the launcher connects to this TV over network debugging. After Authorize the TV asks \"Allow USB debugging?\": tick Always allow and accept.</string>
     <string name="free_memory_not_allowed">The launcher is not authorized yet: open Free up memory from Home\'s menu (hold OK) and choose Authorize</string>

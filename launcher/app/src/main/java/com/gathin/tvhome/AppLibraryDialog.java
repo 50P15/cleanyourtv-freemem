@@ -539,6 +539,10 @@ final class AppLibraryDialog {
         boolean home = onHome.test(pkg);
         addAction(rows, home ? R.string.library_remove_shortcut : R.string.library_add_home,
                 () -> changeHome(app, !home));
+        MainActivity.addKeepOpenRow(activity, pkg, (label, action) -> addAction(rows, label, () -> {
+            dismissActions();
+            action.run();
+        }));
         Intent info = SystemSettings.appInfo(activity, pkg);
         if (info != null) addAction(rows, R.string.library_app_info, () -> {
             close();
