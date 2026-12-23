@@ -72,11 +72,42 @@ def generateDebloatLists = tasks.register('generateDebloatLists') {
             }
             dir.listFiles().findAll { it.isFile() && it.name ==~ /debloat.*\.txt/ }.sort { it.name }.each { f ->
                 def pkgs = []
-                f.getText('UTF-8').replace('\uFEFF', '').eachLine { line ->
+                def text = f.getText('UTF-8').replace('\uFEFF', '')
+                text.eachLine { line ->
                     def word = line.replaceAll(/#.*$/, '').trim().split(/\s+/)[0]
                     if (word ==~ name && !pkgs.contains(word)) pkgs << word
                 }
-                if (pkgs) out << "${dir.name}/${f.name}\t${clean(info.brand as String)}\t${clean(info.tv as String)}\t${pkgs.join(' ')}\n"
+                // This fork: the commented-out lines a list offers as opt-in ("# pkg  # note" in a block whose
+                // header or note says optional, opt-in or uncomment), never one marked keep, leave or needed.
+                def optional = [:]
+                def header = '', recent = ''
+                def commented = ~/^#\s*([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+)\s*(?:#(.*))?$/
+                def offer = ~/(?i)optional|opt-in|uncomment/
+                def keepNote = ~/(?i)\bkeep\b|\bkept\b|\bleave\b|needed|required|do not|don't|never|\bbreaks?\b/
+                def keepHeader = ~/(?i)better left|left enabled|leave (it|them) (on|enabled)|do not disable|don't disable/
+                def afterPackage = false
+                (text.readLines() + ['']).each { line ->
+                    def s = line.trim()
+                    if (!s) { header = ''; recent = ''; afterPackage = false; return }
+                    if (s.startsWith('# ---')) return
+                    def m = s =~ commented
+                    if (m.matches()) {
+                        def pkg = m.group(1), note = clean(m.group(2))
+                        if ((note =~ offer || header =~ offer) && !(note =~ keepNote) && !(recent =~ keepHeader)
+                                && !pkgs.contains(pkg) && !optional.containsKey(pkg)) optional[pkg] = note
+                        afterPackage = true
+                    } else if (s.startsWith('#')) {
+                        // The comment lines just above a run of packages speak for that run only.
+                        if (afterPackage) recent = ''
+                        afterPackage = false
+                        header += ' ' + s
+                        recent += ' ' + s
+                    } else {
+                        afterPackage = true
+                    }
+                }
+                def opt = optional.collect { k, v -> v ? "${k} ${v}" : k }.join('\u001e')
+                if (pkgs) out << "${dir.name}/${f.name}\t${clean(info.brand as String)}\t${clean(info.tv as String)}\t${pkgs.join(' ')}\t${opt}\n"
             }
         }
         // The model's launcher settings beside its list, offered by the setup as assets/configs/<folder>.json.

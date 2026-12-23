@@ -28,6 +28,17 @@ public class SetupTest {
                 "xiaomi-mitv-afmu0/debloat.txt\tXiaomi\tMi Box S\tcom.a.b com.c.d not;rm\nbroken line\n");
         assertEquals(1, lists.size());
         assertEquals(Arrays.asList("com.a.b", "com.c.d"), lists.get(0).packages);
+        assertTrue(lists.get(0).optional.isEmpty());
+    }
+
+    @Test
+    public void optionalLinesKeepTheirNoteAndSkipListedApps() {
+        List<Setup.TestedList> lists = Setup.parseLists("a/debloat.txt\tA\tB\tcom.a.b\t"
+                + "com.x.y Prime Video\u001ecom.a.b dup\u001ecom.z.z\u001enot;rm x\n");
+        assertEquals(1, lists.size());
+        assertEquals(Arrays.asList("com.x.y", "com.z.z"), new java.util.ArrayList<>(lists.get(0).optional.keySet()));
+        assertEquals("Prime Video", lists.get(0).optional.get("com.x.y"));
+        assertEquals("", lists.get(0).optional.get("com.z.z"));
     }
 
     @Test
@@ -43,6 +54,8 @@ public class SetupTest {
         assertEquals("xiaomi-mitv-afmu0/debloat.txt", m.get(0).list.id);
         assertTrue(m.get(0).model);
         assertEquals(4, m.get(1).present);
+        assertEquals(1, Setup.modelMatches(m, true).size());
+        assertEquals("other-brand/debloat.txt", Setup.modelMatches(m, false).get(0).list.id);
     }
 
     @Test
