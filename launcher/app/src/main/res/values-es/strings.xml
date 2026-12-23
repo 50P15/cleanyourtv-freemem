@@ -204,7 +204,7 @@
     <string name="setup_why_keep">la necesita el mando</string>
     <string name="setup_why_home">responde a Inicio</string>
     <string name="setup_why_wifi">es dueña de la red Wi-Fi guardada</string>
-    <string name="setup_why_input">controla las entradas HDMI</string>
+    <string name="setup_why_input">tiene permiso sobre las entradas de la tele; se deja por precaución</string>
     <string name="setup_why_handler">abre las entradas o los Ajustes</string>
     <string name="setup_why_unchecked">no se pudo comprobar</string>
     <string name="setup_apply">Aplicar</string>

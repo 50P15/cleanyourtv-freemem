@@ -57,7 +57,7 @@ public class SetupActivity extends Activity {
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private TextView title, body;
-    private LinearLayout options, buttons;
+    private LinearLayout options, buttons, topOptions;
     private ScrollView scroll;
     private boolean busy;
 
@@ -111,6 +111,10 @@ public class SetupActivity extends Activity {
         scroll.setFocusable(true);
         LinearLayout inner = new LinearLayout(this);
         inner.setOrientation(LinearLayout.VERTICAL);
+        // This fork: rows above the text, so a long plan does not hide them below the screen's edge.
+        topOptions = new LinearLayout(this);
+        topOptions.setOrientation(LinearLayout.VERTICAL);
+        inner.addView(topOptions);
         body = text(17, 0xFFD5DCE2);
         body.setLineSpacing(0, 1.15f);
         inner.addView(body);
@@ -363,7 +367,8 @@ public class SetupActivity extends Activity {
         show(s.toString());
         List<String> optional = availableOptional();
         if (!optional.isEmpty()) {
-            option(getString(R.string.setup_optional_row, pickedOptional.size(), optional.size()), () -> showOptional(0));
+            option(topOptions, getString(R.string.setup_optional_row, pickedOptional.size(), optional.size()),
+                    () -> showOptional(0));
         }
         List<Object> b = new ArrayList<>(Arrays.asList(R.string.setup_apply, (Runnable) this::apply));
         if (modelConfig != null && mergedConfig != null && (useConfig ? !addedKeys.isEmpty() : true)) {
@@ -625,11 +630,16 @@ public class SetupActivity extends Activity {
 
     private void show(String text) {
         options.removeAllViews();
+        topOptions.removeAllViews();
         body.setText(text);
         scroll.scrollTo(0, 0);
     }
 
     private void option(String label, Runnable action) {
+        option(options, label, action);
+    }
+
+    private void option(LinearLayout into, String label, Runnable action) {
         TextView row = text(17, Color.WHITE);
         row.setText(label);
         row.setBackgroundResource(R.drawable.settings_choice_bg);
@@ -639,7 +649,8 @@ public class SetupActivity extends Activity {
         row.setOnClickListener(v -> action.run());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = dp(10);
-        options.addView(row, lp);
+        if (into == topOptions) lp.bottomMargin = dp(14);
+        into.addView(row, lp);
     }
 
     /** Pairs of a string resource and a Runnable. */
