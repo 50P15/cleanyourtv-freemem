@@ -35,7 +35,8 @@ También puede limitar los procesos que Android guarda en caché (`cache_limit`)
 - **La depuración por red tiene que quedarse activada.** Cualquiera que llegue al puerto 5555 desde tu red
   puede pedir acceso de depuración a la tele, aunque tendrías que aceptarlo en pantalla. Úsalo solo en una
   red de confianza. Por este motivo el proyecto original no incluye esta función.
-- El launcher pide el permiso `INTERNET`, aunque solo lo usa para conectarse a sí mismo.
+- El launcher pide el permiso `INTERNET`. Lo usa para conectarse a la propia tele y, solo si pulsas «Buscar listas
+  más nuevas en GitHub» en el asistente, para descargar el archivo de listas de este repositorio.
 
 ## Ramas
 
@@ -66,6 +67,8 @@ Después:
    (`config.json`), sin pisar los que ya tengas. Las listas de otros modelos parecidos solo salen si las pides
    (o si tu modelo no tiene lista), con un aviso. «Solo configurar el lanzador» no desactiva ninguna app.
    Las apps opcionales de la lista (líneas comentadas) salen en una lista con casillas, sin marcar.
+   «Buscar listas más nuevas en GitHub» descarga [`lists/debloat-lists.tsv`](../lists/debloat-lists.tsv) de este
+   repositorio, por si se han añadido modelos o cambios después de tu APK.
 3. Enseña el plan y no cambia nada hasta pulsar **Aplicar**. **Deshacer todo** lo devuelve todo como estaba.
 
 Todo lo demás (requisitos, desinstalar, temas, configuración) está en la

@@ -6,7 +6,7 @@
 
 Lo que añade este fork (Liberar memoria, Configurar este aparato, apps que no se cierran) tiene sus textos en un
 solo archivo, [`launcher/app/src/main/res/values/strings_fork.xml`](../launcher/app/src/main/res/values/strings_fork.xml),
-unas 85 frases. Lo demás del launcher se traduce en el [proyecto original](https://github.com/Gathin23/cleanyourtv)
+unas 93 frases. Lo demás del launcher se traduce en el [proyecto original](https://github.com/Gathin23/cleanyourtv)
 (`docs/workflows/translation.md`).
 
 Ya traducido: alemán, español, francés, hebreo, italiano y ruso.

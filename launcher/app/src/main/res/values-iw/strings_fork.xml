@@ -86,4 +86,11 @@
     <string name="setup_config_done">הגדרות מסך הבית נוספו: %1$s.</string>
     <string name="setup_config_failed">לא ניתן היה לכתוב את הגדרות מסך הבית (config.json).</string>
     <string name="setup_config_restored">הגדרות מסך הבית הוחזרו למצבן הקודם.</string>
+    <string name="setup_lists_update">חיפוש רשימות חדשות יותר ב-GitHub (כעת: %1$s)</string>
+    <string name="setup_lists_builtin">הרשימות שבאפליקציה</string>
+    <string name="setup_lists_downloaded">הורדו ב-%1$s</string>
+    <string name="setup_lists_downloading">מוריד את הרשימות מ-GitHub… רק קובץ הרשימות יורד; שום דבר בטלוויזיה לא משתנה.</string>
+    <string name="setup_lists_updated">הרשימות עודכנו: %1$d רשימות.</string>
+    <string name="setup_lists_same">אלה כבר הרשימות החדשות ביותר.</string>
+    <string name="setup_lists_failed">לא ניתן להוריד את הרשימות. בדקו את חיבור האינטרנט של הטלוויזיה ונסו שוב.</string>
 </resources>

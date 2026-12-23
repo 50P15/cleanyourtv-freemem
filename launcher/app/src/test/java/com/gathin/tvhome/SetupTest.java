@@ -170,4 +170,15 @@ public class SetupTest {
         assertNull(Setup.inputs("ok com.a.b\n"));
         assertEquals("hw", Setup.inputs("hw com.a.b\nok com.c.d\nINPUTS-READ\n").get("com.a.b"));
     }
+
+    @Test
+    public void onlyAFileOfManyListsReplacesTheAppsOwn() throws Exception {
+        assertFalse(Setup.usableLists(null));
+        assertFalse(Setup.usableLists("<html>404: Not Found</html>"));
+        assertFalse(Setup.usableLists("a/debloat.txt\tA\tA TV\tcom.a.b com.c.d\t\n"));
+        String published = new String(java.nio.file.Files.readAllBytes(
+                java.nio.file.Paths.get("../../lists/debloat-lists.tsv")), java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(Setup.usableLists(published));
+        assertFalse(Setup.usableLists(published.substring(0, published.length() / 50)));
+    }
 }

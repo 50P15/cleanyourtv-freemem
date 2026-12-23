@@ -66,6 +66,10 @@ SHIPPED = {
 FORK_NETWORK_PERMISSIONS = {INTERNET}
 FORK_LOOPBACK_SOURCES = {"SelfAdb.java", "FreeMemory.java"}
 LOOPBACK_CONNECT = re.compile(r'new InetSocketAddress\(\s*"([^"]+)"')
+# This fork only: the setup's "Look for newer lists on GitHub" row downloads one file, the fork's own
+# lists/debloat-lists.tsv, over HTTPS (ListsDownloadTest).
+FORK_DOWNLOAD_SOURCES = {"SetupActivity.java"}
+FORK_LISTS_URL = "https://raw.githubusercontent.com/50P15/cleanyourtv-freemem/freemem/lists/debloat-lists.tsv"
 
 # The shapes a network connection is opened with, in plain Java and in the libraries that wrap it. A
 # mention is enough: `java.net.` covers URL, URLConnection and the socket classes, and an import of
@@ -149,7 +153,7 @@ class TreeTest(unittest.TestCase):
         self.assertGreaterEqual(len(files), 60, "the sweep read %d Java files" % len(files))
         bad = []
         for path in files:
-            if path.name in FORK_LOOPBACK_SOURCES:
+            if path.name in FORK_LOOPBACK_SOURCES | FORK_DOWNLOAD_SOURCES:
                 continue
             for shape in network_calls(path.read_text(encoding="utf-8")):
                 bad.append("%s: %s" % (path.relative_to(ROOT), shape))
@@ -230,3 +234,17 @@ class TheSweepOverTheSources(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ListsDownloadTest(unittest.TestCase):
+    """The fork's setup downloads only its own lists file, over HTTPS, from the URL in strings_fork.xml."""
+
+    def test_the_setup_fetches_only_the_forks_lists_file(self):
+        text = (SOURCES / "com" / "gathin" / "tvhome" / "SetupActivity.java").read_text(encoding="utf-8")
+        self.assertEqual(1, text.count("openConnection("), "SetupActivity opens one connection")
+        self.assertIn("getString(R.string.setup_lists_url)", text)
+        self.assertNotIn("WebView", text)
+        self.assertNotIn("new InetSocketAddress", text)
+        res = (LAUNCHER / "res" / "values" / "strings_fork.xml").read_text(encoding="utf-8")
+        urls = re.findall(r'<string name="setup_lists_url"[^>]*>([^<]+)</string>', res)
+        self.assertEqual([FORK_LISTS_URL], urls)
