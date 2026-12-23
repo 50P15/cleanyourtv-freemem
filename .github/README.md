@@ -71,6 +71,12 @@ Después:
 Todo lo demás (requisitos, desinstalar, temas, configuración) está en la
 [documentación del proyecto original](../README.md) y en [docs/launcher.md](../docs/launcher.md).
 
+## Idiomas
+
+Lo que añade el fork está en alemán, español, francés, hebreo, inglés, italiano y ruso; en los demás idiomas sale
+en inglés. Para traducirlo a otro, mira [TRANSLATING.md](TRANSLATING.md): es un solo archivo y se envía con un
+pull request.
+
 ## Créditos
 
 - [CleanYourTV](https://github.com/Gathin23/cleanyourtv), de Gathin (MIT).
