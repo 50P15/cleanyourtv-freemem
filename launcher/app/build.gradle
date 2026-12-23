@@ -56,9 +56,11 @@ android {
 // and each folder's config.json as assets/configs/<folder>.json.
 def debloatListsDir = layout.buildDirectory.dir('generated/debloatLists').get().asFile
 def examplesDir = rootProject.file('../examples')
+def repoLists = rootProject.file('../lists/debloat-lists.tsv')
 def generateDebloatLists = tasks.register('generateDebloatLists') {
     inputs.dir(examplesDir)
     outputs.dir(debloatListsDir)
+    outputs.file(repoLists)
     doLast {
         def name = ~/[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+/
         def clean = { String v -> (v ?: '').replaceAll(/[\t\r\n]+/, ' ').trim() }
@@ -118,6 +120,11 @@ def generateDebloatLists = tasks.register('generateDebloatLists') {
             new File(configs, "${dir.name}.json").bytes = new File(dir, 'config.json').bytes
         }
         new File(debloatListsDir, 'debloat-lists.tsv').setText(out.toString(), 'UTF-8')
+        // The same file in the repository, lists/debloat-lists.tsv: what "Look for newer lists" downloads.
+        if (!repoLists.isFile() || repoLists.getText('UTF-8') != out.toString()) {
+            repoLists.parentFile.mkdirs()
+            repoLists.setText(out.toString(), 'UTF-8')
+        }
     }
 }
 android.sourceSets.main.assets.srcDir(debloatListsDir)

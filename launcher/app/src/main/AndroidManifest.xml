@@ -24,8 +24,8 @@
          this permission (protection level normal, so it is granted at install). Ignored on other TVs. -->
     <uses-permission android:name="yandex.tv.permission.ACCESS_TV_SOURCE" />
     <!-- Settings hold-OK menu, "Free up memory": SelfAdb talks to this TV's own adbd on 127.0.0.1:5555 (am kill
-         and the cached-process limit). Android needs INTERNET for any socket, local ones too; nothing else
-         in the launcher opens a connection. -->
+         and the cached-process limit). Android needs INTERNET for any socket, local ones too. This fork: the
+         setup's "Look for newer lists on GitHub" row also downloads lists/debloat-lists.tsv, only when picked. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Granted over the TV's own adb (FreeMemory): Android 13+ hides a background app's toasts without it. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

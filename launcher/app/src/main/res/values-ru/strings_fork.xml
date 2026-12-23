@@ -86,4 +86,11 @@
     <string name="setup_config_done">Добавлены настройки главного экрана: %1$s.</string>
     <string name="setup_config_failed">Не удалось записать настройки главного экрана (config.json).</string>
     <string name="setup_config_restored">Настройки главного экрана возвращены как были.</string>
+    <string name="setup_lists_update">Искать более новые списки на GitHub (сейчас: %1$s)</string>
+    <string name="setup_lists_builtin">встроенные в приложение</string>
+    <string name="setup_lists_downloaded">загружены %1$s</string>
+    <string name="setup_lists_downloading">Загрузка списков с GitHub… Загружается только файл списков; на телевизоре ничего не меняется.</string>
+    <string name="setup_lists_updated">Списки обновлены, всего списков: %1$d.</string>
+    <string name="setup_lists_same">Это уже самые новые списки.</string>
+    <string name="setup_lists_failed">Не удалось загрузить списки. Проверьте подключение телевизора к интернету и попробуйте снова.</string>
 </resources>

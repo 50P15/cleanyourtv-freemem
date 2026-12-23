@@ -86,4 +86,11 @@
     <string name="setup_config_done">Launcher-Einstellungen hinzugefügt: %1$s.</string>
     <string name="setup_config_failed">Die Launcher-Einstellungen (config.json) konnten nicht geschrieben werden.</string>
     <string name="setup_config_restored">Launcher-Einstellungen wie vorher wiederhergestellt.</string>
+    <string name="setup_lists_update">Neuere Listen auf GitHub suchen (jetzt: %1$s)</string>
+    <string name="setup_lists_builtin">die der App</string>
+    <string name="setup_lists_downloaded">heruntergeladen am %1$s</string>
+    <string name="setup_lists_downloading">Lade die Listen von GitHub … Nur die Listendatei wird geladen; am Fernseher ändert sich nichts.</string>
+    <string name="setup_lists_updated">Listen aktualisiert: %1$d Listen.</string>
+    <string name="setup_lists_same">Das sind schon die neuesten Listen.</string>
+    <string name="setup_lists_failed">Die Listen konnten nicht geladen werden. Internetverbindung des Fernsehers prüfen und erneut versuchen.</string>
 </resources>

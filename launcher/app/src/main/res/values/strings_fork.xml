@@ -91,4 +91,12 @@
     <string name="setup_config_done">Launcher settings added: %1$s.</string>
     <string name="setup_config_failed">Could not write the launcher settings (config.json).</string>
     <string name="setup_config_restored">Launcher settings put back as they were.</string>
+    <string name="setup_lists_update">Look for newer lists on GitHub (now: %1$s)</string>
+    <string name="setup_lists_builtin">the ones in this app</string>
+    <string name="setup_lists_downloaded">downloaded on %1$s</string>
+    <string name="setup_lists_downloading">Downloading the lists from GitHub… Only the lists file is downloaded; nothing on the TV changes.</string>
+    <string name="setup_lists_updated">Lists updated: %1$d lists.</string>
+    <string name="setup_lists_same">These are already the newest lists.</string>
+    <string name="setup_lists_failed">Could not download the lists. Check the TV\'s internet connection and try again.</string>
+    <string name="setup_lists_url" translatable="false">https://raw.githubusercontent.com/50P15/cleanyourtv-freemem/freemem/lists/debloat-lists.tsv</string>
 </resources>
