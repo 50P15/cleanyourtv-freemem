@@ -129,7 +129,8 @@ class ScreenRows(unittest.TestCase):
     def setUp(self):
         self.layout_text = LAYOUT.read_text(encoding="utf-8")
         self.activity_text = ACTIVITY.read_text(encoding="utf-8")
-        self.strings = english_strings(STRINGS.read_text(encoding="utf-8"))
+        self.strings = english_strings((STRINGS.read_text(encoding="utf-8")
+                                        + STRINGS.with_name("strings_fork.xml").read_text(encoding="utf-8")))
         self.rows = row_labels(self.layout_text, self.activity_text, self.strings)
         self.section = detail_section(GUIDE.read_text(encoding="utf-8"), SUMMARY)
 

@@ -34,9 +34,9 @@
     <string name="vpn_off">VPN aus</string>
     <string name="home_settings">Standard-Startbildschirm wählen</string>
     <string name="home_settings_help">Wähle deinen ursprünglichen Startbildschirm, um CleanYourTV nicht mehr als Startbildschirm zu verwenden, oder CleanYourTV, um zurückzuwechseln. Der ursprüngliche Launcher muss aktiviert sein und dein TV muss eine Auswahl für den Startbildschirm anbieten; war er deaktiviert, führe zuerst das Wiederherstellungsskript aus.</string>
-    <string name="input_key_service_description">Öffnet die Quellenauswahl, wenn die Input-Taste der Fernbedienung gedrückt wird.</string>
-    <string name="home_key_name">Home-Taste</string>
-    <string name="home_key_description">Lässt die Home-Taste der Fernbedienung diesen Launcher öffnen.</string>
+    <string name="input_key_service_description">Öffnet die App jeder Fernbedienungstaste (Netflix, YouTube, Prime …) und die Quellenauswahl.</string>
+    <string name="home_key_name">Home- und Einstellungen-Taste</string>
+    <string name="home_key_description">Lässt die Home- und Einstellungen-Taste der Fernbedienung diesen Launcher und die Einstellungen öffnen.</string>
     <string name="card_prompt_title">Neue Karte von %1$s</string>
     <string name="card_prompt_body">%1$s kann eine Karte auf deinem Startbildschirm anzeigen. Bleibt sie ausgeblendet, bleibt die normale Kachel der App unverändert.</string>
     <string name="card_prompt_names">Die Karte heißt „%1$s“. Die App heißt „%2$s“.</string>

@@ -74,9 +74,9 @@
     <string name="on">Sì</string>
     <string name="off">No</string>
     <string name="enable">Attiva</string>
-    <string name="input_key_service_description">Apre il selettore degli ingressi quando si preme il tasto Input del telecomando.</string>
-    <string name="home_key_name">Tasto Home</string>
-    <string name="home_key_description">Fa aprire questo launcher dal tasto Home del telecomando.</string>
+    <string name="input_key_service_description">Apre l’app assegnata a ogni tasto del telecomando (Netflix, YouTube, Prime…) e il selettore degli ingressi.</string>
+    <string name="home_key_name">Tasti Home e Impostazioni</string>
+    <string name="home_key_description">Fa aprire questo launcher e le Impostazioni dai tasti Home e Impostazioni del telecomando.</string>
     <string name="card_prompt_title">Nuova scheda da %1$s</string>
     <string name="card_prompt_body">%1$s può mostrare una scheda nella schermata Home. Se la lasci nascosta, il riquadro normale dell\'app resta com\'è.</string>
     <string name="card_prompt_names">La scheda si chiama \'%1$s\'. L\'app è \'%2$s\'.</string>

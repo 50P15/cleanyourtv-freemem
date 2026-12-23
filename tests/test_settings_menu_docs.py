@@ -78,7 +78,8 @@ def settings_block(text):
 class SettingsMenuDocumentedTest(unittest.TestCase):
     def setUp(self):
         self.body = method_body(MAIN_ACTIVITY.read_text(encoding="utf-8"))
-        self.xml = STRINGS.read_text(encoding="utf-8")
+        self.xml = (STRINGS.read_text(encoding="utf-8")
+                    + STRINGS.with_name("strings_fork.xml").read_text(encoding="utf-8"))
         self.block = settings_block(GUIDE.read_text(encoding="utf-8"))
 
     def test_the_menu_still_offers_the_vendor_settings_app(self):
