@@ -32,7 +32,8 @@ import java.util.regex.Pattern;
  * free_memory_close_system, through the TV's own adb (SelfAdb), since FORCE_STOP_PACKAGES is a signature permission.
  * Running apps are read from `ps`, not FLAG_STOPPED, which most system apps never clear. Never stopped: this
  * launcher, the default Home, the app on screen, any app with an enabled accessibility service, persistent apps and
- * free_memory_never_close (Bluetooth: the remote dies with it). It also reapplies the cached-process limit.
+ * free_memory_never_close (Bluetooth: the remote dies with it), and the apps kept open on the TV or by the theme
+ * (KeepApps). It also reapplies the cached-process limit.
  */
 final class FreeMemory {
     private static final String TAG = "TvHome.Memory";
@@ -114,6 +115,7 @@ final class FreeMemory {
             Set<String> keep = new HashSet<>(Arrays.asList(
                     app.getResources().getStringArray(R.array.free_memory_never_close)));
             keep.add(app.getPackageName());
+            keep.addAll(KeepApps.all(app));
             keep.addAll(homePackages(pm));
             keep.addAll(accessibilityPackages(Settings.Secure.getString(app.getContentResolver(),
                     Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)));

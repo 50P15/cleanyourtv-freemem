@@ -78,7 +78,9 @@ remote's Menu key - opens a small menu: **Add to dock** on a tile outside the do
 another app** on one already in it (both with `dock_row`), then **Move**, **Remove from Home** (with the
 app library) and **App info** where the firmware has that page. Add to dock asks for a dock place and
 swaps the app into it; Replace asks for the app instead, and the two swap places. Back goes a step back,
-and from the first step it leaves the menu. An empty dock place has no menu.
+and from the first step it leaves the menu. An empty dock place has no menu. In this fork the tile menu
+and the app library's also carry **Keep open when freeing memory** (or **Let Free up memory close it**),
+except for an app the theme keeps open with `free_memory_keep_apps`.
 
 **Edit dock** (the Settings menu row, with `dock_row`) starts the same mode from the other end: focus begins
 on the dock, OK on a place dims the other places, and focus moves on to the grid, where OK on any tile swaps
@@ -103,6 +105,10 @@ The launcher's own page has these rows, top to bottom:
   time Home comes up after the TV starts. Once per boot, so Home and Back still reach the launcher.
 - **Free up memory with a held Home** Yes or No (this fork only): with Yes, a held Home mapped to `memory` in
   `app_keys` (`hold:KEYCODE_HOME:memory`, with `home_long_press_home`) frees memory; with No it goes Home.
+- **Apps Free up memory never closes** (this fork only) shows how many apps it leaves open besides the
+  built-in ones (`free_memory_never_close`) and opens a list of the installed apps to tick them. They are
+  saved on the TV, and Follow theme keeps them; the ones a theme or a model's `config.json` adds with
+  `free_memory_keep_apps` show ticked with "(theme)" and only change there.
 - **Set up this TV** (this fork only) does from the TV what `build-and-install.sh` and `tools/disable.sh` do from
   a computer, through the TV's own adb on port 5555: it makes the launcher Home (the stock launcher off, rolled
   back if Home does not land here), turns on InputKeyService and HomeKeyService and, if chosen, applies a list
