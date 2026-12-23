@@ -48,12 +48,19 @@ final class Setup {
     static final class TestedList {
         final String id, brand, tv;
         final List<String> packages;
+        /** This fork: the list's commented-out opt-in lines, package to its note, in list order. */
+        final Map<String, String> optional;
 
         TestedList(String id, String brand, String tv, List<String> packages) {
+            this(id, brand, tv, packages, Collections.<String, String>emptyMap());
+        }
+
+        TestedList(String id, String brand, String tv, List<String> packages, Map<String, String> optional) {
             this.id = id;
             this.brand = brand;
             this.tv = tv;
             this.packages = packages;
+            this.optional = optional;
         }
     }
 
@@ -70,15 +77,34 @@ final class Setup {
         }
     }
 
-    /** assets/debloat-lists.tsv: "folder/file TAB brand TAB tv TAB pkg pkg ..." per line. */
+    /** The matches from this TV's own model (model) or from other models, in rank order. */
+    static List<Match> modelMatches(List<Match> matches, boolean model) {
+        List<Match> out = new ArrayList<>();
+        for (Match m : matches) if (m.model == model) out.add(m);
+        return out;
+    }
+
+    /**
+     * assets/debloat-lists.tsv: "folder/file TAB brand TAB tv TAB pkg pkg ..." per line, and in this fork a fifth
+     * field with the opt-in lines, "pkg note" joined by U+001E.
+     */
     static List<TestedList> parseLists(String tsv) {
         List<TestedList> lists = new ArrayList<>();
         for (String line : tsv.split("\n")) {
             String[] f = line.split("\t", -1);
-            if (f.length != 4) continue;
+            if (f.length != 4 && f.length != 5) continue;
             List<String> pkgs = new ArrayList<>();
             for (String p : f[3].trim().split(" +")) if (NAME.matcher(p).matches()) pkgs.add(p);
-            if (!pkgs.isEmpty()) lists.add(new TestedList(f[0], f[1], f[2], pkgs));
+            Map<String, String> optional = new LinkedHashMap<>();
+            if (f.length == 5) {
+                for (String e : f[4].split("\u001e")) {
+                    String[] w = e.trim().split(" ", 2);
+                    if (NAME.matcher(w[0]).matches() && !pkgs.contains(w[0])) {
+                        optional.put(w[0], w.length > 1 ? w[1].trim() : "");
+                    }
+                }
+            }
+            if (!pkgs.isEmpty()) lists.add(new TestedList(f[0], f[1], f[2], pkgs, optional));
         }
         return lists;
     }

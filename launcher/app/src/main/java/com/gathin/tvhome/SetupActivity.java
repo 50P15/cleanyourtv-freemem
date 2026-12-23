@@ -76,6 +76,8 @@ public class SetupActivity extends Activity {
     private JSONObject modelConfig, currentConfig, mergedConfig;
     private final List<String> addedKeys = new ArrayList<>(), keptKeys = new ArrayList<>();
     private boolean useConfig = true;
+    /** This fork: the list's opt-in lines ticked for this plan; none until the user ticks one. */
+    private final Set<String> pickedOptional = new java.util.LinkedHashSet<>();
 
     /** True once after the setup wrote or put back config.json: Home recreates itself to read it. */
     static boolean takeConfigChanged() {
@@ -189,29 +191,55 @@ public class SetupActivity extends Activity {
     }
 
     private void showLists() {
+        showLists(false);
+    }
+
+    /**
+     * The lists tested on this model, when there are any; the other models' lists that share apps with this TV
+     * only on request (others), or when this model has none, and then with a warning.
+     */
+    private void showLists(boolean others) {
         title.setText(getString(R.string.setup_step, 2, getString(R.string.setup_title)));
         String tv = Build.MANUFACTURER + " " + Build.MODEL;
-        show(getString(matches.isEmpty() ? R.string.setup_no_match : R.string.setup_pick_list, tv));
-        for (Setup.Match m : matches) {
-            String label = getString(R.string.setup_list_row, m.list.tv, m.present, m.list.packages.size())
-                    + "\n" + m.list.id;
+        List<Setup.Match> model = Setup.modelMatches(matches, true), similar = Setup.modelMatches(matches, false);
+        boolean showSimilar = others || model.isEmpty();
+        int intro = matches.isEmpty() ? R.string.setup_no_lists
+                : model.isEmpty() ? R.string.setup_no_match
+                : others ? R.string.setup_pick_other : R.string.setup_pick_list;
+        show(getString(intro, tv));
+        for (Setup.Match m : showSimilar ? similar : model) {
+            int on = 0;
+            for (String p : m.list.packages) if (enabled.contains(p)) on++;
+            String label = m.list.tv + "\n" + getString(R.string.setup_list_counts, m.present, m.list.packages.size(),
+                    on, m.present - on) + "\n" + m.list.id;
             if (hasAsset(configAsset(m.list))) label += "  " + getString(R.string.setup_has_config);
             option(label, () -> buildPlan(m.list));
         }
         option(getString(R.string.setup_no_list), () -> buildPlan(null));
-        setButtons(R.string.setup_close, (Runnable) this::finish);
+        if (!showSimilar && !similar.isEmpty()) {
+            option(getString(R.string.setup_other_lists, similar.size()), () -> showLists(true));
+        }
+        if (others && !model.isEmpty()) {
+            setButtons(R.string.setup_back, (Runnable) this::showLists, R.string.setup_close, (Runnable) this::finish);
+        } else {
+            setButtons(R.string.setup_close, (Runnable) this::finish);
+        }
         if (options.getChildCount() > 0) options.getChildAt(0).requestFocus();
     }
 
     private void buildPlan(Setup.TestedList chosen) {
         list = chosen;
         useConfig = true;
+        pickedOptional.clear();
         show(getString(R.string.setup_checking));
         setButtons();
         background(adb -> {
             List<String> listed = list == null ? Collections.emptyList() : list.packages;
             List<String> check = new ArrayList<>();
             for (String p : listed) if (enabled.contains(p) && !Setup.core(p)) check.add(p);
+            if (list != null) {
+                for (String p : list.optional.keySet()) if (enabled.contains(p) && !Setup.core(p)) check.add(p);
+            }
             wifi = null;
             if (check.contains(Setup.SETUPWRAITH)) {
                 String w = adb.wifiOwners();
@@ -290,7 +318,9 @@ public class SetupActivity extends Activity {
             Log.w(TAG, "merge: " + e);
             mergedConfig = null;
         }
-        List<String> listed = list == null ? Collections.<String>emptyList() : list.packages;
+        List<String> listed = new ArrayList<>();
+        if (list != null) listed.addAll(list.packages);
+        listed.addAll(pickedOptional);
         boolean redirect = !effectiveConfig().optString("stock_home_redirect", "").trim().isEmpty();
         plan = Setup.plan(getPackageName(), listed, enabled, disabled, homePkg, claimants, users,
                 Arrays.asList(getResources().getStringArray(R.array.free_memory_never_close)), wifi, inputs,
@@ -331,6 +361,10 @@ public class SetupActivity extends Activity {
             }
         }
         show(s.toString());
+        List<String> optional = availableOptional();
+        if (!optional.isEmpty()) {
+            option(getString(R.string.setup_optional_row, pickedOptional.size(), optional.size()), () -> showOptional(0));
+        }
         List<Object> b = new ArrayList<>(Arrays.asList(R.string.setup_apply, (Runnable) this::apply));
         if (modelConfig != null && mergedConfig != null && (useConfig ? !addedKeys.isEmpty() : true)) {
             b.addAll(Arrays.asList(useConfig ? R.string.setup_config_skip : R.string.setup_config_use,
@@ -342,6 +376,32 @@ public class SetupActivity extends Activity {
         b.addAll(Arrays.asList(R.string.setup_back, (Runnable) this::showLists, R.string.setup_close,
                 (Runnable) this::finish));
         setButtons(b.toArray());
+    }
+
+    /** This fork: the list's opt-in lines still on on this TV. */
+    private List<String> availableOptional() {
+        List<String> out = new ArrayList<>();
+        if (list == null) return out;
+        for (String p : list.optional.keySet()) if (enabled.contains(p)) out.add(p);
+        return out;
+    }
+
+    /** This fork: the opt-in lines one by one, unticked until the user ticks them; Back returns to the plan. */
+    private void showOptional(int focus) {
+        title.setText(getString(R.string.setup_step, 3, getString(R.string.setup_title)));
+        show(getString(R.string.setup_optional_intro, list.id));
+        List<String> optional = availableOptional();
+        for (int i = 0; i < optional.size(); i++) {
+            String p = optional.get(i), note = list.optional.get(p);
+            int at = i;
+            option((pickedOptional.contains(p) ? "\u2611  " : "\u2610  ") + p
+                    + (note == null || note.isEmpty() ? "" : "\n" + note), () -> {
+                if (!pickedOptional.remove(p)) pickedOptional.add(p);
+                showOptional(at);
+            });
+        }
+        setButtons(R.string.setup_back, (Runnable) this::showPlan);
+        if (focus < options.getChildCount()) options.getChildAt(focus).requestFocus();
     }
 
     private String why(Setup.Why w) {

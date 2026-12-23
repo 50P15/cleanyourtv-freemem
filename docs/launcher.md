@@ -113,7 +113,11 @@ The launcher's own page has these rows, top to bottom:
   a computer, through the TV's own adb on port 5555: it makes the launcher Home (the stock launcher off, rolled
   back if Home does not land here), turns on InputKeyService and HomeKeyService and, if chosen, applies a list
   from `examples/` (built into the APK) with the same guards: core packages, Home, the setupwraith Wi-Fi owner,
-  input drivers and the apps that open inputs or Settings stay on. The model's `config.json` (also built in) is
+  input drivers and the apps that open inputs or Settings stay on. Only the lists tested on this model show
+  at first, with how many of their apps are on this TV and how many are already off; the other models' lists
+  that share apps with it are one step further, with a warning, or shown at once when the model has none.
+  A list's commented-out opt-in lines (in a block or with a note saying optional, opt-in or uncomment, never
+  one marked keep, leave or needed) show as a checklist, none ticked; the ticked ones join the plan. The model's `config.json` (also built in) is
   offered too: only the keys the TV's own `config.json` does not set are added, `app_keys` keeps the held Home,
   `stock_home_redirect` keeps the stock launcher on as Home, and `restore_key_services` also grants
   WRITE_SECURE_SETTINGS. The intro walks through turning on Developer options. It shows the plan before Apply, records the
