@@ -86,4 +86,11 @@
     <string name="setup_config_done">Ajustes del lanzador añadidos: %1$s.</string>
     <string name="setup_config_failed">No se pudieron escribir los ajustes del lanzador (config.json).</string>
     <string name="setup_config_restored">Ajustes del lanzador devueltos a como estaban.</string>
+    <string name="setup_lists_update">Buscar listas más nuevas en GitHub (ahora: %1$s)</string>
+    <string name="setup_lists_builtin">las incluidas en la app</string>
+    <string name="setup_lists_downloaded">descargadas el %1$s</string>
+    <string name="setup_lists_downloading">Descargando las listas de GitHub… Solo se descarga el archivo de listas; no cambia nada en la tele.</string>
+    <string name="setup_lists_updated">Listas actualizadas: %1$d listas.</string>
+    <string name="setup_lists_same">Ya son las listas más nuevas.</string>
+    <string name="setup_lists_failed">No se pudieron descargar las listas. Comprueba la conexión a internet de la tele y vuelve a intentarlo.</string>
 </resources>

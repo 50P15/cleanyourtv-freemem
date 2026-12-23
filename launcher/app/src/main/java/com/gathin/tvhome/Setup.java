@@ -109,6 +109,16 @@ final class Setup {
         return lists;
     }
 
+    /**
+     * This fork: whether a downloaded lists/debloat-lists.tsv can stand in for the APK's own: a page that is not the
+     * file (an error page, a cut-off download) parses to few or no lists.
+     */
+    static boolean usableLists(String tsv) {
+        return tsv != null && tsv.length() < MAX_LISTS_BYTES && parseLists(tsv).size() >= MIN_LISTS;
+    }
+
+    static final int MAX_LISTS_BYTES = 4 << 20, MIN_LISTS = 20;
+
     /** "MiTV-AFMU0" as a folder word: "mitv-afmu0". */
     static String slug(String s) {
         if (s == null) return "";

@@ -86,4 +86,11 @@
     <string name="setup_config_done">Impostazioni del launcher aggiunte: %1$s.</string>
     <string name="setup_config_failed">Impossibile scrivere le impostazioni del launcher (config.json).</string>
     <string name="setup_config_restored">Impostazioni del launcher ripristinate come prima.</string>
+    <string name="setup_lists_update">Cerca elenchi più recenti su GitHub (ora: %1$s)</string>
+    <string name="setup_lists_builtin">quelli dell’app</string>
+    <string name="setup_lists_downloaded">scaricati il %1$s</string>
+    <string name="setup_lists_downloading">Download degli elenchi da GitHub… Si scarica solo il file degli elenchi; sulla TV non cambia nulla.</string>
+    <string name="setup_lists_updated">Elenchi aggiornati: %1$d elenchi.</string>
+    <string name="setup_lists_same">Sono già gli elenchi più recenti.</string>
+    <string name="setup_lists_failed">Impossibile scaricare gli elenchi. Controlla la connessione a internet della TV e riprova.</string>
 </resources>

@@ -54,6 +54,7 @@ public class SetupActivity extends Activity {
     private static final String CONFIG_BACKUP = "config-before-setup.json", CONFIG_NONE = "config-before-setup.none";
     private static volatile boolean configChanged;
     private static final int MAX_LISTS = 6;
+    private static final String LISTS_FILE = "debloat-lists.tsv";
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private TextView title, body;
@@ -188,7 +189,7 @@ public class SetupActivity extends Activity {
             users = adb.users();
             Set<String> installed = new java.util.HashSet<>(enabled);
             installed.addAll(disabled);
-            matches = Setup.rank(Setup.parseLists(asset("debloat-lists.tsv")), Build.MODEL, Build.DEVICE,
+            matches = Setup.rank(Setup.parseLists(lists()), Build.MODEL, Build.DEVICE,
                     Build.MANUFACTURER, installed, MAX_LISTS);
             runOnUiThread(this::showLists);
         });
@@ -223,6 +224,7 @@ public class SetupActivity extends Activity {
         if (!showSimilar && !similar.isEmpty()) {
             option(getString(R.string.setup_other_lists, similar.size()), () -> showLists(true));
         }
+        option(getString(R.string.setup_lists_update, listsSource()), this::downloadLists);
         if (others && !model.isEmpty()) {
             setButtons(R.string.setup_back, (Runnable) this::showLists, R.string.setup_close, (Runnable) this::finish);
         } else {
@@ -262,6 +264,91 @@ public class SetupActivity extends Activity {
             currentConfig = readConfig();
             runOnUiThread(this::showPlan);
         });
+    }
+
+    // ---- This fork: newer lists from GitHub
+
+    /** The lists a download put in filesDir, when they are newer than this install of the APK. */
+    private File downloadedLists() {
+        File f = new File(getFilesDir(), LISTS_FILE);
+        try {
+            long installed = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime;
+            return f.isFile() && f.lastModified() > installed ? f : null;
+        } catch (PackageManager.NameNotFoundException e) {
+            return null;
+        }
+    }
+
+    /** The downloaded lists when they are usable and newer than the APK's, else the APK's own. */
+    private String lists() throws IOException {
+        File f = downloadedLists();
+        if (f != null) {
+            String tsv = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+            if (Setup.usableLists(tsv)) return tsv;
+        }
+        return asset(LISTS_FILE);
+    }
+
+    private String listsSource() {
+        File f = downloadedLists();
+        return f == null ? getString(R.string.setup_lists_builtin) : getString(R.string.setup_lists_downloaded,
+                android.text.format.DateFormat.getDateFormat(this).format(new java.util.Date(f.lastModified())));
+    }
+
+    /** Downloads lists/debloat-lists.tsv from this fork's GitHub and ranks the lists again; nothing else changes. */
+    private void downloadLists() {
+        show(getString(R.string.setup_lists_downloading));
+        setButtons();
+        busy = true;
+        Set<String> installed = new java.util.HashSet<>(enabled);
+        installed.addAll(disabled);
+        String url = getString(R.string.setup_lists_url);
+        worker.execute(() -> {
+            String message;
+            try {
+                String tsv = fetch(url);
+                if (!Setup.usableLists(tsv)) throw new IOException("not a lists file");
+                boolean same = tsv.equals(lists());
+                File f = new File(getFilesDir(), LISTS_FILE), tmp = new File(getFilesDir(), LISTS_FILE + ".tmp");
+                Files.write(tmp.toPath(), tsv.getBytes(StandardCharsets.UTF_8));
+                Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                matches = Setup.rank(Setup.parseLists(tsv), Build.MODEL, Build.DEVICE, Build.MANUFACTURER,
+                        installed, MAX_LISTS);
+                message = same ? getString(R.string.setup_lists_same)
+                        : getString(R.string.setup_lists_updated, Setup.parseLists(tsv).size());
+            } catch (IOException | RuntimeException e) {
+                Log.w(TAG, "lists: " + e);
+                message = getString(R.string.setup_lists_failed);
+            } finally {
+                busy = false;
+            }
+            String shown = message;
+            runOnUiThread(() -> {
+                Toast.makeText(this, shown, Toast.LENGTH_LONG).show();
+                showLists();
+            });
+        });
+    }
+
+    private static String fetch(String url) throws IOException {
+        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+        c.setConnectTimeout(15_000);
+        c.setReadTimeout(20_000);
+        c.setUseCaches(false);
+        try {
+            if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
+            try (InputStream in = c.getInputStream()) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buf = new byte[16384];
+                for (int n; (n = in.read(buf)) > 0; ) {
+                    out.write(buf, 0, n);
+                    if (out.size() > Setup.MAX_LISTS_BYTES) throw new IOException("too big");
+                }
+                return out.toString("UTF-8");
+            }
+        } finally {
+            c.disconnect();
+        }
     }
 
     private static String configAsset(Setup.TestedList l) {
