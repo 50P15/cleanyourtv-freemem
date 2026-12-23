@@ -30,9 +30,9 @@
     <string name="vpn_off">VPN désactivé</string>
     <string name="home_settings">Accueil par défaut</string>
     <string name="home_settings_help">Choisissez un écran d\'accueil dans les paramètres système, puis appuyez sur Accueil.</string>
-    <string name="input_key_service_description">Le bouton Source de la télécommande ouvre le choix des sources.</string>
-    <string name="home_key_name">Bouton Accueil</string>
-    <string name="home_key_description">Le bouton Accueil de la télécommande ouvre ce launcher.</string>
+    <string name="input_key_service_description">Ouvre l’application de chaque bouton de la télécommande (Netflix, YouTube, Prime…) et le choix des sources.</string>
+    <string name="home_key_name">Boutons Accueil et Paramètres</string>
+    <string name="home_key_description">Les boutons Accueil et Paramètres de la télécommande ouvrent ce launcher et les Paramètres.</string>
     <string name="card_prompt_title">Nouvelle carte de %1$s</string>
     <string name="card_prompt_body">%1$s peut afficher une carte sur votre écran d\'accueil. Si vous la masquez, la tuile habituelle de l\'appli reste inchangée.</string>
     <string name="card_prompt_names">La carte s\'appelle « %1$s ». L\'appli s\'appelle « %2$s ».</string>
