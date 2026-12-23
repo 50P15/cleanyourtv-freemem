@@ -4003,6 +4003,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             else Toast.makeText(this, R.string.library_save_failed, Toast.LENGTH_LONG).show();
         });
         // Some firmware has no App info page at all; a row that only toasts "can't open" helps nobody.
+        addKeepOpenRow(this, pkg, (label, action) -> addSettingsMenuRow(rows, popup, label, action));
         Intent info = SystemSettings.appInfo(this, pkg);
         if (info != null) addSettingsMenuRow(rows, popup, R.string.library_app_info, () -> open(info));
         panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
@@ -4023,6 +4024,27 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
         }
         rows.getChildAt(0).requestFocus();
+    }
+
+    /**
+     * This fork: the app menu's "Keep open when freeing memory" / "Let Free up memory close it" (KeepApps); none for
+     * an app the theme keeps open, which only its config.json changes.
+     */
+    static void addKeepOpenRow(android.content.Context ctx, String pkg,
+            java.util.function.BiConsumer<Integer, Runnable> addRow) {
+        if (KeepApps.fromTheme(ctx).contains(pkg)) return;
+        boolean kept = KeepApps.chosen(ctx).contains(pkg);
+        addRow.accept(kept ? R.string.tile_allow_close : R.string.tile_keep_open, () -> {
+            KeepApps.set(ctx, pkg, !kept);
+            CharSequence name = pkg;
+            try {
+                PackageManager pm = ctx.getPackageManager();
+                name = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0));
+            } catch (PackageManager.NameNotFoundException ignored) {
+            }
+            Toast.makeText(ctx, ctx.getString(kept ? R.string.free_memory_keep_removed : R.string.free_memory_keep_added,
+                    name), Toast.LENGTH_SHORT).show();
+        });
     }
 
     private static final long CACHE_LIMIT_CHECK_MS = 2 * 60_000L;

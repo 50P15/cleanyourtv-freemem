@@ -155,6 +155,14 @@
     <string name="free_memory">Liberar memoria</string>
     <string name="memory_freed">Liberada memoria: %1$d apps cerradas · %2$d MB libres</string>
     <string name="free_memory_remote_state">Liberar memoria con Home mantenido: %1$s</string>
+    <string name="free_memory_keep_state">Apps que Liberar memoria no cierra: %1$s</string>
+    <string name="free_memory_keep_title">Liberar memoria no las cierra</string>
+    <string name="free_memory_keep_by_theme">(tema)</string>
+    <string name="free_memory_keep_theme_fixed">El tema mantiene abierta esta app (free_memory_keep_apps en su config.json).</string>
+    <string name="tile_keep_open">No cerrar al liberar memoria</string>
+    <string name="tile_allow_close">Dejar que Liberar memoria la cierre</string>
+    <string name="free_memory_keep_added">Liberar memoria ya no cerrará %1$s</string>
+    <string name="free_memory_keep_removed">Liberar memoria vuelve a poder cerrar %1$s</string>
     <string name="free_memory_authorize">Autorizar</string>
     <string name="free_memory_authorize_message">Para cerrar apps, el lanzador se conecta a esta TV por depuración de red. Tras pulsar Autorizar, la TV preguntará «¿Permitir depuración USB?»: marca Permitir siempre y acepta.</string>
     <string name="free_memory_not_allowed">El lanzador aún no está autorizado: abre Liberar memoria desde el menú de Inicio (mantén OK) y elige Autorizar</string>

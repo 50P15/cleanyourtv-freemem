@@ -3,7 +3,7 @@
 Fork personal de [CleanYourTV](https://github.com/Gathin23/cleanyourtv) pensado sobre todo para **teles y
 boxes Android TV lentos**, con 1-2 GB de RAM, que se atascan con apps abiertas en segundo plano.
 
-Añade al launcher una sola cosa: **Liberar memoria**.
+Añade al launcher **Liberar memoria** y el asistente **Configurar este aparato**, para instalarlo sin ordenador.
 
 ## Qué hace
 
@@ -26,6 +26,9 @@ También puede limitar los procesos que Android guarda en caché (`cache_limit`)
 - **Con el mando:** mantén pulsado **Home** dentro de cualquier app. Viene activado; se apaga en Ajustes del
   launcher («Liberar memoria con Home mantenido») y necesita el servicio de los botones Inicio y Ajustes
   (`HOME_KEY_SERVICE=1` al instalar).
+- **Apps que no se cierran:** en Ajustes del launcher, «Apps que Liberar memoria no cierra» abre la lista de
+  apps para marcarlas. También se puede hacer desde el menú de cada app (mantén OK sobre ella): «No cerrar al
+  liberar memoria». Un tema o el `config.json` de un modelo pueden añadir las suyas con `free_memory_keep_apps`.
 
 ## Antes de instalarlo
 

@@ -39,7 +39,7 @@ public final class LauncherSettingsActivity extends Activity {
     private TextView advancedChoice;
     private TextView followThemeChoice;
     private TextView openOnStartChoice;
-    private TextView freeMemoryRemoteChoice;
+    private TextView freeMemoryRemoteChoice, freeMemoryKeepChoice;
     private int columns;
     private int rowsBelowDock;
     private int dockOpacity;
@@ -159,6 +159,9 @@ public final class LauncherSettingsActivity extends Activity {
             choices.edit().putBoolean(FreeMemory.REMOTE_KEY, !FreeMemory.remoteKeyOn(this)).apply();
             refresh();
         });
+        // This fork: the apps Free up memory leaves open (KeepApps). Not a theme choice either.
+        freeMemoryKeepChoice = findViewById(R.id.freeMemoryKeepChoice);
+        freeMemoryKeepChoice.setOnClickListener(v -> showKeepAppsPicker());
         // This fork: Home, the remote helpers and a tested debloat list, from the TV (SetupActivity).
         findViewById(R.id.setupChoice).setOnClickListener(v -> startActivity(new Intent(this, SetupActivity.class)));
         followThemeChoice = findViewById(R.id.followThemeChoice);
@@ -264,6 +267,50 @@ public final class LauncherSettingsActivity extends Activity {
                 .show();
     }
 
+    /**
+     * This fork: every app with an entry in the app list, ticked when Free up memory leaves it open; saved on each
+     * tick. Apps the theme keeps (free_memory_keep_apps) show ticked and stay so; a kept app that is no longer in the
+     * list shows by package, so it can be unticked.
+     */
+    private void showKeepAppsPicker() {
+        PackageManager pm = getPackageManager();
+        java.util.Map<String, String> names = new java.util.HashMap<>();
+        for (String category : new String[]{Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER}) {
+            Intent main = new Intent(Intent.ACTION_MAIN).addCategory(category);
+            for (ResolveInfo r : pm.queryIntentActivities(main, 0)) {
+                String pkg = r.activityInfo.packageName;
+                if (!pkg.equals(getPackageName()) && !names.containsKey(pkg)) names.put(pkg, r.loadLabel(pm).toString());
+            }
+        }
+        java.util.Set<String> chosen = KeepApps.chosen(this), theme = KeepApps.fromTheme(this);
+        for (String pkg : KeepApps.union(chosen, theme)) if (!names.containsKey(pkg)) names.put(pkg, pkg);
+        List<String> pkgs = new ArrayList<>(names.keySet());
+        Collections.sort(pkgs, (a, b) -> names.get(a).compareToIgnoreCase(names.get(b)));
+        String[] labels = new String[pkgs.size()];
+        boolean[] checked = new boolean[pkgs.size()];
+        for (int i = 0; i < pkgs.size(); i++) {
+            String pkg = pkgs.get(i);
+            labels[i] = theme.contains(pkg) ? names.get(pkg) + "  " + getString(R.string.free_memory_keep_by_theme)
+                    : names.get(pkg);
+            checked[i] = chosen.contains(pkg) || theme.contains(pkg);
+        }
+        AlertDialog[] dialog = new AlertDialog[1];
+        dialog[0] = new AlertDialog.Builder(this)
+                .setTitle(R.string.free_memory_keep_title)
+                .setMultiChoiceItems(labels, checked, (d, which, on) -> {
+                    String pkg = pkgs.get(which);
+                    if (theme.contains(pkg)) {
+                        dialog[0].getListView().setItemChecked(which, true);
+                        Toast.makeText(this, R.string.free_memory_keep_theme_fixed, Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    KeepApps.set(this, pkg, on);
+                    refresh();
+                })
+                .setPositiveButton(R.string.setup_close, null)
+                .show();
+    }
+
     /** The picked app's name, its package when it is gone, or Off. */
     private String openOnStartLabel() {
         String pkg = choices.getString(OpenOnStart.KEY, "");
@@ -328,6 +375,8 @@ public final class LauncherSettingsActivity extends Activity {
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
         freeMemoryRemoteChoice.setText(getString(R.string.free_memory_remote_state,
                 getString(FreeMemory.remoteKeyOn(this) ? R.string.on : R.string.off)));
+        freeMemoryKeepChoice.setText(getString(R.string.free_memory_keep_state,
+                String.valueOf(KeepApps.all(this).size())));
         followThemeChoice.setSelected(!hasOnTvChoices());
     }
 
