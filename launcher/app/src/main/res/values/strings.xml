@@ -213,7 +213,7 @@
     <string name="setup_why_keep">the remote needs it</string>
     <string name="setup_why_home">answers Home</string>
     <string name="setup_why_wifi">owns the saved Wi-Fi network</string>
-    <string name="setup_why_input">drives the HDMI inputs</string>
+    <string name="setup_why_input">has permission over the TV\'s inputs; kept to be safe</string>
     <string name="setup_why_handler">opens the inputs or Settings</string>
     <string name="setup_why_unchecked">could not be checked</string>
     <string name="setup_apply">Apply</string>

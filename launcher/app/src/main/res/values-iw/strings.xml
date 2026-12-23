@@ -120,7 +120,7 @@
     <string name="setup_why_keep">השלט צריך אותה</string>
     <string name="setup_why_home">עונה לכפתור הבית</string>
     <string name="setup_why_wifi">הבעלים של רשת ה-Wi-Fi השמורה</string>
-    <string name="setup_why_input">מפעילה את כניסות ה-HDMI</string>
+    <string name="setup_why_input">יש לה הרשאה על כניסות הטלוויזיה; נשארת ליתר ביטחון</string>
     <string name="setup_why_handler">פותחת את הכניסות או את ההגדרות</string>
     <string name="setup_why_unchecked">לא ניתן היה לבדוק</string>
     <string name="setup_apply">החלה</string>
